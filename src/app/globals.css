@@ -65,7 +65,7 @@ body {
 
 @media (display-mode: standalone) {
   .safe-top {
-    padding-top: max(6.25rem, calc(env(safe-area-inset-top, 0px) + 2.5rem));
+    padding-top: calc(env(safe-area-inset-top, 0px) + 1rem);
   }
 
   .ios-status-bar-cap {
