@@ -27,7 +27,7 @@ export function Avatar({
         <img
           src={avatarUrl}
           alt={displayName}
-          className={`w-full h-full object-cover select-none ${className}`}
+          className={`w-full h-full object-cover object-top select-none ${className}`}
           draggable={false}
         />
       );
@@ -63,7 +63,7 @@ export function Avatar({
       <img
         src={avatarUrl}
         alt={displayName}
-        className={`${dims} rounded-full object-cover shrink-0 bg-neutral-200 ${className}`}
+        className={`${dims} rounded-full object-cover object-top shrink-0 bg-neutral-200 ${className}`}
       />
     );
   }

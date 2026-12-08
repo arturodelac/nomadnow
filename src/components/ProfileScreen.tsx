@@ -154,7 +154,7 @@ export function ProfileScreen({
                 @{profile.username}
               </span>
             </div>
-            <div className="relative h-52 w-full bg-neutral-100">
+            <div className="relative aspect-[4/4.2] w-full bg-neutral-100">
               <Avatar
                 avatarUrl={avatarUrl}
                 displayName={displayName || profile.display_name}
@@ -168,10 +168,6 @@ export function ProfileScreen({
                   </p>
                 </div>
               )}
-            </div>
-            <div className="grid grid-cols-2 h-9">
-              <div className="bg-[#A82337]" />
-              <div className="bg-[#4BA572]" />
             </div>
           </div>
         </div>
