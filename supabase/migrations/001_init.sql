@@ -421,8 +421,16 @@ $$;
 grant execute on function public.mark_conversation_read(uuid) to authenticated;
 
 -- ----------------------------------------------------------------------------
--- 5. Row-Level Security (RLS)
+-- 5. Table Grants & Row-Level Security (RLS)
 -- ----------------------------------------------------------------------------
+
+grant usage on schema public to anon, authenticated;
+grant select, update on public.profiles to authenticated;
+grant select, update on public.resident_private to authenticated;
+grant select, delete on public.swipes to authenticated;
+grant select on public.conversations to authenticated;
+grant select, insert on public.messages to authenticated;
+grant select, insert, delete on public.blocks to authenticated;
 
 alter table public.profiles enable row level security;
 alter table public.resident_private enable row level security;

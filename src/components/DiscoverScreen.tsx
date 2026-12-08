@@ -1,0 +1,354 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Check, Loader2, MessageCircle, RotateCcw, Sparkles, X } from "lucide-react";
+import { useI18n } from "@/i18n/I18nProvider";
+import { createClient } from "@/lib/supabase/client";
+import type { Profile } from "@/lib/types";
+import { Avatar } from "./Avatar";
+
+interface DiscoverScreenProps {
+  currentUser: Profile;
+  refreshTrigger: number;
+  onOpenChat: (conversationId: string, peer: Profile) => void;
+}
+
+export function DiscoverScreen({
+  currentUser,
+  refreshTrigger,
+  onOpenChat,
+}: DiscoverScreenProps) {
+  const { t } = useI18n();
+  const [deck, setDeck] = useState<Profile[]>([]);
+  const [skippedCount, setSkippedCount] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [resetting, setResetting] = useState(false);
+  const [matchModal, setMatchModal] = useState<{
+    peer: Profile;
+    conversationId: string;
+  } | null>(null);
+
+  // Drag / swipe gesture state
+  const [dragX, setDragX] = useState(0);
+  const [exitDir, setExitDir] = useState<"left" | "right" | null>(null);
+  const dragStartRef = useRef<number | null>(null);
+
+  const loadDeck = useCallback(async () => {
+    setLoading(true);
+    try {
+      const supabase = createClient();
+      const [{ data: profiles }, { data: mySwipes }] = await Promise.all([
+        supabase
+          .from("profiles")
+          .select("*")
+          .eq("status", "approved")
+          .neq("id", currentUser.id)
+          .order("created_at", { ascending: false }),
+        supabase
+          .from("swipes")
+          .select("target_id, action")
+          .eq("swiper_id", currentUser.id),
+      ]);
+
+      const swipedIds = new Set<string>();
+      let passes = 0;
+      (mySwipes ?? []).forEach((s: { target_id: string; action: string }) => {
+        swipedIds.add(s.target_id);
+        if (s.action === "pass") passes += 1;
+      });
+
+      const candidates = ((profiles as Profile[]) ?? []).filter(
+        (p) => !swipedIds.has(p.id)
+      );
+
+      setDeck(candidates);
+      setSkippedCount(passes);
+    } finally {
+      setLoading(false);
+    }
+  }, [currentUser.id]);
+
+  useEffect(() => {
+    loadDeck();
+  }, [loadDeck, refreshTrigger]);
+
+  const currentCard = deck[0] ?? null;
+  const nextCard = deck[1] ?? null;
+
+  const handleAction = async (action: "like" | "pass") => {
+    if (!currentCard || submitting) return;
+    const target = currentCard;
+    setSubmitting(true);
+    setExitDir(action === "like" ? "right" : "left");
+
+    // Wait briefly for fly-out animation
+    await new Promise((r) => setTimeout(r, 220));
+    setDeck((prev) => prev.slice(1));
+    if (action === "pass") {
+      setSkippedCount((c) => c + 1);
+    }
+    setDragX(0);
+    setExitDir(null);
+
+    try {
+      const supabase = createClient();
+      const { data, error } = await supabase.rpc("record_swipe", {
+        p_target_id: target.id,
+        p_action: action,
+      });
+
+      if (!error && data?.matched && data?.conversation_id) {
+        setMatchModal({
+          peer: target,
+          conversationId: data.conversation_id as string,
+        });
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleResetSkipped = async () => {
+    setResetting(true);
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.rpc("reset_skipped_profiles");
+      if (!error) {
+        await loadDeck();
+      }
+    } finally {
+      setResetting(false);
+    }
+  };
+
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (submitting) return;
+    dragStartRef.current = e.clientX;
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (dragStartRef.current === null) return;
+    setDragX(e.clientX - dragStartRef.current);
+  };
+
+  const onPointerUp = () => {
+    if (dragStartRef.current === null) return;
+    dragStartRef.current = null;
+    if (dragX > 95) {
+      handleAction("like");
+    } else if (dragX < -95) {
+      handleAction("pass");
+    } else {
+      setDragX(0);
+    }
+  };
+
+  const cardTransform =
+    exitDir === "right"
+      ? "translateX(130%) rotate(14deg)"
+      : exitDir === "left"
+        ? "translateX(-130%) rotate(-14deg)"
+        : `translateX(${dragX}px) rotate(${dragX * 0.04}deg)`;
+
+  return (
+    <div className="flex-1 flex flex-col min-h-0 bg-[#4A82A0] px-4 pb-4">
+      {/* NOMADNOW wordmark matching mockup */}
+      <header className="pt-5 pb-3 text-center safe-top shrink-0">
+        <h1 className="font-display text-[42px] sm:text-[44px] tracking-tight leading-none select-none">
+          <span className="text-black">NOMAD</span>
+          <span className="text-white">NOW</span>
+        </h1>
+      </header>
+
+      {/* Card Stack Container */}
+      <div className="flex-1 relative min-h-0 flex items-center justify-center">
+        {loading ? (
+          <div className="flex flex-col items-center gap-3 text-white/90">
+            <Loader2 className="w-8 h-8 animate-spin" />
+            <span className="text-xs font-semibold">{t.common.loading}</span>
+          </div>
+        ) : !currentCard ? (
+          <div className="w-full h-full max-h-[560px] rounded-[28px] bg-white p-7 flex flex-col items-center justify-center text-center shadow-lg">
+            <div className="w-16 h-16 rounded-full bg-[#4A82A0]/12 text-[#4A82A0] flex items-center justify-center mb-4">
+              <Sparkles className="w-8 h-8" />
+            </div>
+            <h2 className="font-condensed text-3xl font-extrabold uppercase tracking-tight text-neutral-900">
+              {t.discover.emptyTitle}
+            </h2>
+            <p className="mt-2 text-sm text-neutral-500 max-w-[260px] leading-relaxed">
+              {t.discover.emptySubtitle}
+            </p>
+            {skippedCount > 0 && (
+              <button
+                type="button"
+                disabled={resetting}
+                onClick={handleResetSkipped}
+                className="mt-6 px-5 py-3 rounded-2xl bg-[#4A82A0] hover:bg-[#3B6B85] text-white text-xs font-bold uppercase tracking-wider flex items-center gap-2 cursor-pointer"
+              >
+                <RotateCcw
+                  className={`w-4 h-4 ${resetting ? "animate-spin" : ""}`}
+                />
+                {resetting ? t.discover.resetting : t.discover.resetSkipped}
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="relative w-full h-full max-h-[580px]">
+            {/* Subtle next-card peek behind active card */}
+            {nextCard && (
+              <div className="absolute inset-0 rounded-[28px] bg-white/85 scale-[0.96] translate-y-2.5 overflow-hidden pointer-events-none shadow-md" />
+            )}
+
+            {/* Active Card matching mockup layout */}
+            <div
+              key={currentCard.id}
+              onPointerDown={onPointerDown}
+              onPointerMove={onPointerMove}
+              onPointerUp={onPointerUp}
+              onPointerCancel={onPointerUp}
+              style={{
+                transform: cardTransform,
+                transition:
+                  dragStartRef.current !== null
+                    ? "none"
+                    : "transform 220ms cubic-bezier(0.22, 1, 0.36, 1)",
+              }}
+              className="absolute inset-0 rounded-[28px] bg-white shadow-xl overflow-hidden flex flex-col touch-pan-y select-none"
+            >
+              {/* White top name header */}
+              <div className="px-5 py-3.5 bg-white flex items-baseline justify-between gap-2 shrink-0">
+                <h2 className="font-condensed text-[34px] font-extrabold uppercase tracking-tight text-black leading-none truncate">
+                  {currentCard.display_name}
+                </h2>
+                <span className="text-xs font-semibold text-neutral-400 shrink-0">
+                  @{currentCard.username}
+                </span>
+              </div>
+
+              {/* Photo / Placeholder + Bio overlay */}
+              <div className="relative flex-1 min-h-0 bg-neutral-100 overflow-hidden">
+                <Avatar
+                  avatarUrl={currentCard.avatar_url}
+                  displayName={currentCard.display_name}
+                  username={currentCard.username}
+                  size="card"
+                />
+
+                {/* Swipe Stamp Feedback */}
+                {dragX > 35 && (
+                  <div
+                    style={{ opacity: Math.min(1, dragX / 110) }}
+                    className="absolute top-5 left-5 px-4 py-1.5 rounded-xl border-4 border-[#4BA572] bg-[#4BA572]/20 text-white font-condensed text-2xl font-extrabold uppercase tracking-wider -rotate-12"
+                  >
+                    {t.discover.connect}
+                  </div>
+                )}
+                {dragX < -35 && (
+                  <div
+                    style={{ opacity: Math.min(1, Math.abs(dragX) / 110) }}
+                    className="absolute top-5 right-5 px-4 py-1.5 rounded-xl border-4 border-[#A82337] bg-[#A82337]/20 text-white font-condensed text-2xl font-extrabold uppercase tracking-wider rotate-12"
+                  >
+                    {t.discover.pass}
+                  </div>
+                )}
+
+                {/* Bio strip when present */}
+                {currentCard.bio?.trim() && (
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/55 to-transparent px-5 pt-10 pb-4">
+                    <p className="text-white text-sm leading-snug font-medium drop-shadow-xs">
+                      {currentCard.bio}
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {/* Split Red / Green Bottom Bar matching mockup */}
+              <div className="grid grid-cols-2 h-16 shrink-0">
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={() => handleAction("pass")}
+                  aria-label={t.discover.pass}
+                  className="bg-[#A82337] hover:bg-[#8E1C2E] active:brightness-90 text-white flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <X className="w-7 h-7 stroke-[2.8] opacity-90" />
+                </button>
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={() => handleAction("like")}
+                  aria-label={t.discover.connect}
+                  className="bg-[#4BA572] hover:bg-[#3D8C5F] active:brightness-90 text-white flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <Check className="w-7 h-7 stroke-[2.8] opacity-90" />
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Mutual Match Modal */}
+      {matchModal && (
+        <div className="absolute inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-6">
+          <div className="w-full max-w-sm rounded-[30px] bg-white p-6 text-center shadow-2xl space-y-5">
+            <div className="flex items-center justify-center -space-x-3">
+              <Avatar
+                avatarUrl={currentUser.avatar_url}
+                displayName={currentUser.display_name}
+                username={currentUser.username}
+                size="lg"
+                className="ring-4 ring-white"
+              />
+              <Avatar
+                avatarUrl={matchModal.peer.avatar_url}
+                displayName={matchModal.peer.display_name}
+                username={matchModal.peer.username}
+                size="lg"
+                className="ring-4 ring-white"
+              />
+            </div>
+
+            <div>
+              <h3 className="font-display text-3xl text-[#4A82A0] tracking-tight">
+                {t.discover.matchTitle}
+              </h3>
+              <p className="mt-1.5 text-sm text-neutral-600">
+                <span className="font-bold text-neutral-900">
+                  {matchModal.peer.display_name}
+                </span>{" "}
+                — {t.discover.matchSubtitle}
+              </p>
+            </div>
+
+            <div className="space-y-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  const { conversationId, peer } = matchModal;
+                  setMatchModal(null);
+                  onOpenChat(conversationId, peer);
+                }}
+                className="w-full py-3.5 rounded-2xl bg-[#4BA572] hover:bg-[#3D8C5F] text-white font-condensed text-xl font-bold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <MessageCircle className="w-5 h-5" />
+                {t.discover.sayHi}
+              </button>
+              <button
+                type="button"
+                onClick={() => setMatchModal(null)}
+                className="w-full py-3 rounded-2xl bg-neutral-100 hover:bg-neutral-200 text-neutral-700 text-xs font-bold uppercase tracking-wider cursor-pointer"
+              >
+                {t.discover.keepBrowsing}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

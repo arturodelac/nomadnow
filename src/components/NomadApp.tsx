@@ -1,0 +1,291 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Loader2 } from "lucide-react";
+import { compressImageFile } from "@/lib/helpers";
+import { createClient } from "@/lib/supabase/client";
+import type { Profile } from "@/lib/types";
+import { AdminScreen } from "./AdminScreen";
+import { AuthScreen } from "./AuthScreen";
+import { BottomNav, type AppTab } from "./BottomNav";
+import { ChatsScreen } from "./ChatsScreen";
+import { ChatThread } from "./ChatThread";
+import { DiscoverScreen } from "./DiscoverScreen";
+import { PendingScreen } from "./PendingScreen";
+import { ProfileScreen } from "./ProfileScreen";
+
+export function NomadApp() {
+  const [initializing, setInitializing] = useState(true);
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [sessionUserId, setSessionUserId] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<AppTab>("discover");
+  const [activeChat, setActiveChat] = useState<{
+    conversationId: string;
+    peer: Profile;
+  } | null>(null);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [pendingCount, setPendingCount] = useState(0);
+  const [discoverRefresh, setDiscoverRefresh] = useState(0);
+  const pendingSignupPhotoRef = useRef<File | null>(null);
+  const photoUploadPromiseRef = useRef<Promise<void> | null>(null);
+
+  const loadSessionAndProfile = useCallback(async () => {
+    const supabase = createClient();
+    const {
+      data: { user },
+      error: userError,
+    } = await supabase.auth.getUser();
+
+    if (userError || !user) {
+      setSessionUserId(null);
+      setProfile(null);
+      setLoadError(null);
+      setActiveChat(null);
+      setInitializing(false);
+      return;
+    }
+
+    setSessionUserId(user.id);
+
+    // If the resident selected an optional photo during signup, upload it now
+    // and ensure concurrent auth callbacks wait for it before reading profiles.
+    const signupPhoto = pendingSignupPhotoRef.current;
+    if (signupPhoto) {
+      pendingSignupPhotoRef.current = null;
+      photoUploadPromiseRef.current = (async () => {
+        try {
+          const compressed = await compressImageFile(signupPhoto);
+          const path = `${user.id}/avatar-${Date.now()}.jpg`;
+          const { error: uploadError } = await supabase.storage
+            .from("avatars")
+            .upload(path, compressed, {
+              contentType: "image/jpeg",
+              upsert: true,
+            });
+          if (!uploadError) {
+            const { data: urlData } = supabase.storage
+              .from("avatars")
+              .getPublicUrl(path);
+            await supabase
+              .from("profiles")
+              .update({ avatar_url: urlData.publicUrl })
+              .eq("id", user.id);
+          } else {
+            console.error("Signup avatar upload failed:", uploadError);
+          }
+        } catch (err) {
+          console.error("Signup avatar processing failed:", err);
+        } finally {
+          photoUploadPromiseRef.current = null;
+        }
+      })();
+    }
+
+    if (photoUploadPromiseRef.current) {
+      await photoUploadPromiseRef.current;
+    }
+
+    const { data, error: profileError } = await supabase
+      .from("profiles")
+      .select("*")
+      .eq("id", user.id)
+      .single();
+
+    if (profileError || !data) {
+      console.error("Failed to load profile:", profileError);
+      setProfile(null);
+      setLoadError(
+        profileError?.message ||
+          "Signed in, but no profile row was found. Make sure supabase/migrations/001_init.sql has been executed in Supabase SQL Editor."
+      );
+      setInitializing(false);
+      return;
+    }
+
+    setLoadError(null);
+    const loaded = data as Profile;
+    setProfile(loaded);
+
+    if (loaded.status === "approved") {
+      // Load initial unread badge count
+      const { count } = await supabase
+        .from("messages")
+        .select("id", { count: "exact", head: true })
+        .neq("sender_id", loaded.id)
+        .is("read_at", null);
+      setUnreadCount(count ?? 0);
+
+      // Load pending approvals count if admin
+      if (loaded.role === "admin") {
+        const { count: pCount } = await supabase
+          .from("profiles")
+          .select("id", { count: "exact", head: true })
+          .eq("status", "pending");
+        setPendingCount(pCount ?? 0);
+      }
+    }
+
+    setInitializing(false);
+  }, []);
+
+  useEffect(() => {
+    loadSessionAndProfile();
+
+    const supabase = createClient();
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event: string) => {
+      loadSessionAndProfile();
+    });
+
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, [loadSessionAndProfile]);
+
+  const handleSignOut = async () => {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    setProfile(null);
+    setActiveChat(null);
+    setActiveTab("discover");
+  };
+
+  if (initializing) {
+    return (
+      <div className="flex-1 flex flex-col items-center justify-center bg-[#4A82A0] text-white gap-4">
+        <h1 className="font-display text-4xl tracking-tight">
+          <span className="text-black">NOMAD</span>
+          <span className="text-white">NOW</span>
+        </h1>
+        <Loader2 className="w-6 h-6 animate-spin text-white/85" />
+      </div>
+    );
+  }
+
+  if (sessionUserId && loadError) {
+    return (
+      <div className="flex-1 flex flex-col bg-[#4A82A0] text-white">
+        <header className="px-5 pt-6 pb-4 safe-top">
+          <h1 className="font-display text-3xl tracking-tight">
+            <span className="text-black">NOMAD</span>
+            <span className="text-white">NOW</span>
+          </h1>
+        </header>
+        <div className="flex-1 bg-white text-neutral-800 rounded-t-[28px] p-6 space-y-4">
+          <h2 className="font-condensed text-2xl font-extrabold uppercase text-[#A82337]">
+            Profile Load Error
+          </h2>
+          <p className="text-sm text-neutral-700 bg-neutral-100 p-3.5 rounded-2xl break-words">
+            {loadError}
+          </p>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={loadSessionAndProfile}
+              className="flex-1 py-3 rounded-2xl bg-[#4A82A0] text-white text-sm font-bold cursor-pointer"
+            >
+              Retry
+            </button>
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="flex-1 py-3 rounded-2xl bg-neutral-100 text-neutral-700 text-sm font-bold cursor-pointer"
+            >
+              Sign out
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!profile) {
+    return (
+      <AuthScreen
+        onAuthenticated={loadSessionAndProfile}
+        onQueueSignupPhoto={(file) => {
+          pendingSignupPhotoRef.current = file;
+        }}
+      />
+    );
+  }
+
+  if (profile.status !== "approved") {
+    return (
+      <PendingScreen
+        profile={profile}
+        onRefresh={loadSessionAndProfile}
+        onSignOut={handleSignOut}
+      />
+    );
+  }
+
+  if (activeChat) {
+    return (
+      <ChatThread
+        conversationId={activeChat.conversationId}
+        peer={activeChat.peer}
+        currentUserId={profile.id}
+        onBack={() => {
+          setActiveChat(null);
+          setActiveTab("chats");
+        }}
+        onBlocked={() => {
+          setActiveChat(null);
+          setDiscoverRefresh((n) => n + 1);
+          setActiveTab("chats");
+        }}
+      />
+    );
+  }
+
+  return (
+    <div className="flex-1 flex flex-col min-h-0 bg-[#4A82A0]">
+      {activeTab === "discover" && (
+        <DiscoverScreen
+          currentUser={profile}
+          refreshTrigger={discoverRefresh}
+          onOpenChat={(conversationId, peer) =>
+            setActiveChat({ conversationId, peer })
+          }
+        />
+      )}
+
+      {activeTab === "chats" && (
+        <ChatsScreen
+          currentUserId={profile.id}
+          onOpenChat={(conversationId, peer) =>
+            setActiveChat({ conversationId, peer })
+          }
+          onUnreadCountChange={setUnreadCount}
+        />
+      )}
+
+      {activeTab === "profile" && (
+        <ProfileScreen
+          profile={profile}
+          onProfileUpdated={loadSessionAndProfile}
+          onSkippedReset={() => setDiscoverRefresh((n) => n + 1)}
+          onSignOut={handleSignOut}
+        />
+      )}
+
+      {activeTab === "admin" && profile.role === "admin" && (
+        <AdminScreen
+          currentUserId={profile.id}
+          onPendingCountChange={setPendingCount}
+        />
+      )}
+
+      <BottomNav
+        activeTab={activeTab}
+        onSelect={setActiveTab}
+        isAdmin={profile.role === "admin"}
+        unreadCount={unreadCount}
+        pendingCount={pendingCount}
+      />
+    </div>
+  );
+}
