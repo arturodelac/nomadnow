@@ -7,7 +7,10 @@ type NotifyRequest =
   | { type: "message"; conversationId: string; preview: string }
   | { type: "connection"; targetUserId: string; conversationId: string }
   | { type: "new_signup" }
-  | { type: "approved"; targetUserId: string };
+  | { type: "approved"; targetUserId: string }
+  | { type: "event_created"; eventId: string }
+  | { type: "event_rsvp"; eventId: string }
+  | { type: "event_message"; eventId: string; preview: string };
 
 export async function POST(request: Request) {
   try {
@@ -131,6 +134,107 @@ export async function POST(request: Request) {
         body: "You're approved! Welcome to NomadNow / ¡Cuenta aprobada! Ya puedes entrar",
         url: "/",
         tag: "account-approved",
+      });
+      return NextResponse.json(result);
+    }
+
+    if (body.type === "event_created") {
+      if (caller.status !== "approved") {
+        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      }
+      const { data: ev } = await admin
+        .from("events")
+        .select("id, creator_id, title, location")
+        .eq("id", body.eventId)
+        .single();
+
+      if (!ev || ev.creator_id !== caller.id) {
+        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      }
+
+      const { data: residents } = await admin
+        .from("profiles")
+        .select("id")
+        .eq("status", "approved")
+        .neq("id", caller.id);
+
+      const recipientIds = (residents ?? []).map((r: { id: string }) => r.id);
+      const result = await sendPushToUsers(recipientIds, {
+        title: `New Event · ${ev.title}`,
+        body: `${caller.display_name} posted an event at ${ev.location}`,
+        url: "/",
+        tag: `event-new-${ev.id}`,
+      });
+      return NextResponse.json(result);
+    }
+
+    if (body.type === "event_rsvp") {
+      if (caller.status !== "approved") {
+        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      }
+      const [{ data: ev }, { data: part }] = await Promise.all([
+        admin
+          .from("events")
+          .select("id, creator_id, title")
+          .eq("id", body.eventId)
+          .single(),
+        admin
+          .from("event_participants")
+          .select("user_id")
+          .eq("event_id", body.eventId)
+          .eq("user_id", caller.id)
+          .single(),
+      ]);
+
+      if (!ev || !part || ev.creator_id === caller.id) {
+        return NextResponse.json({ sent: 0 });
+      }
+
+      const result = await sendPushToUsers([ev.creator_id], {
+        title: ev.title,
+        body: `${caller.display_name} is attending! / ¡${caller.display_name} asistirá!`,
+        url: "/",
+        tag: `event-rsvp-${ev.id}`,
+      });
+      return NextResponse.json(result);
+    }
+
+    if (body.type === "event_message") {
+      if (caller.status !== "approved") {
+        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      }
+      const [{ data: ev }, { data: participants }] = await Promise.all([
+        admin
+          .from("events")
+          .select("id, title")
+          .eq("id", body.eventId)
+          .single(),
+        admin
+          .from("event_participants")
+          .select("user_id, notifications_muted")
+          .eq("event_id", body.eventId),
+      ]);
+
+      const list = (participants ?? []) as {
+        user_id: string;
+        notifications_muted: boolean;
+      }[];
+
+      const isMember = list.some((p) => p.user_id === caller.id);
+      if (!ev || !isMember) {
+        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      }
+
+      const recipientIds = list
+        .filter((p) => p.user_id !== caller.id && !p.notifications_muted)
+        .map((p) => p.user_id);
+
+      const preview = (body.preview || "").trim().slice(0, 120);
+      const result = await sendPushToUsers(recipientIds, {
+        title: ev.title,
+        body: `${caller.display_name}: ${preview}`,
+        url: "/",
+        tag: `event-chat-${ev.id}`,
       });
       return NextResponse.json(result);
     }

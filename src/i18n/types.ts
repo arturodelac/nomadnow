@@ -15,6 +15,7 @@ export interface Messages {
   };
   nav: {
     discover: string;
+    events: string;
     chats: string;
     profile: string;
     admin: string;
@@ -80,7 +81,9 @@ export interface Messages {
     emptyTitle: string;
     emptySubtitle: string;
     sectionChats: string;
+    sectionEvents: string;
     sectionNeighbors: string;
+    eventBadge: string;
     noResults: string;
     startDm: string;
     connectedBadge: string;
@@ -131,6 +134,45 @@ export interface Messages {
     resetPasswordPrompt: string;
     searchResidents: string;
     adminBadge: string;
+  };
+  events: {
+    title: string;
+    upcomingTab: string;
+    pastTab: string;
+    createBtn: string;
+    createTitle: string;
+    emptyUpcomingTitle: string;
+    emptyUpcomingSubtitle: string;
+    emptyPastTitle: string;
+    emptyPastSubtitle: string;
+    fieldTitle: string;
+    fieldTitlePlaceholder: string;
+    fieldDateTime: string;
+    fieldLocation: string;
+    fieldLocationPlaceholder: string;
+    fieldDescription: string;
+    fieldDescriptionPlaceholder: string;
+    fieldImage: string;
+    pickImage: string;
+    changeImage: string;
+    publishBtn: string;
+    attend: string;
+    attending: string;
+    unattend: string;
+    goingCount: string;
+    participantsTitle: string;
+    hostBadge: string;
+    hostedBy: string;
+    openGroupChat: string;
+    joinToChat: string;
+    deleteEvent: string;
+    deleteConfirm: string;
+    groupChatSubtitle: string;
+    mutedToast: string;
+    unmutedToast: string;
+    muteTooltip: string;
+    unmuteTooltip: string;
+    sayHelloGroup: string;
   };
   notifications: {
     title: string;

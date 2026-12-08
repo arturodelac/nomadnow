@@ -1,9 +1,9 @@
 "use client";
 
-import { Compass, MessageCircle, ShieldCheck, User } from "lucide-react";
+import { Calendar, Compass, MessageCircle, ShieldCheck, User } from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
 
-export type AppTab = "discover" | "chats" | "profile" | "admin";
+export type AppTab = "discover" | "events" | "chats" | "profile" | "admin";
 
 interface BottomNavProps {
   activeTab: AppTab;
@@ -29,6 +29,7 @@ export function BottomNav({
     badge?: number;
   }[] = [
     { id: "discover", label: t.nav.discover, icon: Compass },
+    { id: "events", label: t.nav.events, icon: Calendar },
     { id: "chats", label: t.nav.chats, icon: MessageCircle, badge: unreadCount },
     { id: "profile", label: t.nav.profile, icon: User },
   ];
@@ -46,7 +47,7 @@ export function BottomNav({
 
   return (
     <nav
-      className={`bg-white px-4 pt-2.5 safe-bottom shrink-0 border-t border-neutral-100 ${
+      className={`bg-white px-2 pt-2.5 safe-bottom shrink-0 border-t border-neutral-100 ${
         isBlueAbove
           ? "rounded-t-[28px] shadow-[0_-6px_24px_rgba(0,0,0,0.08)]"
           : ""
@@ -61,7 +62,7 @@ export function BottomNav({
               key={item.id}
               type="button"
               onClick={() => onSelect(item.id)}
-              className={`relative flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-2xl transition-all cursor-pointer ${
+              className={`relative flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-2xl transition-all cursor-pointer ${
                 active
                   ? "text-[#4A82A0]"
                   : "text-neutral-400 hover:text-neutral-600"

@@ -46,3 +46,41 @@ export interface MessageRow {
   read_at: string | null;
   created_at: string;
 }
+
+export interface EventRow {
+  id: string;
+  creator_id: string;
+  title: string;
+  description: string;
+  location: string;
+  starts_at: string;
+  image_url: string | null;
+  last_message_preview: string | null;
+  last_message_sender_name: string | null;
+  last_message_at: string | null;
+  created_at: string;
+}
+
+export interface EventParticipantRow {
+  event_id: string;
+  user_id: string;
+  notifications_muted: boolean;
+  last_read_at: string;
+  joined_at: string;
+}
+
+export interface EventWithDetails extends EventRow {
+  creator: Profile | null;
+  participants: Profile[];
+  isAttending: boolean;
+  notificationsMuted: boolean;
+  lastReadAt: string | null;
+}
+
+export interface EventMessageRow {
+  id: string;
+  event_id: string;
+  sender_id: string;
+  body: string;
+  created_at: string;
+}

@@ -118,3 +118,20 @@ export function formatShortTime(iso: string, locale: "es" | "en"): string {
     day: "numeric",
   });
 }
+
+export function formatEventDateTime(iso: string, locale: "es" | "en"): string {
+  const date = new Date(iso);
+  return date.toLocaleString(locale === "es" ? "es-MX" : "en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
+export function isPastEvent(startsAtIso: string): boolean {
+  // Consider an event "past" 2 hours after its start time
+  const cutoffMs = new Date(startsAtIso).getTime() + 2 * 60 * 60 * 1000;
+  return Date.now() > cutoffMs;
+}

@@ -4,13 +4,15 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { compressImageFile } from "@/lib/helpers";
 import { createClient } from "@/lib/supabase/client";
-import type { Profile } from "@/lib/types";
+import type { EventWithDetails, Profile } from "@/lib/types";
 import { AdminScreen } from "./AdminScreen";
 import { AuthScreen } from "./AuthScreen";
 import { BottomNav, type AppTab } from "./BottomNav";
 import { ChatsScreen } from "./ChatsScreen";
 import { ChatThread } from "./ChatThread";
 import { DiscoverScreen } from "./DiscoverScreen";
+import { EventChatThread } from "./EventChatThread";
+import { EventsScreen } from "./EventsScreen";
 import { PendingScreen } from "./PendingScreen";
 import { ProfileScreen } from "./ProfileScreen";
 
@@ -23,6 +25,10 @@ export function NomadApp() {
   const [activeChat, setActiveChat] = useState<{
     conversationId: string;
     peer: Profile;
+  } | null>(null);
+  const [activeEventChat, setActiveEventChat] = useState<{
+    event: EventWithDetails;
+    returnTab: "events" | "chats";
   } | null>(null);
   const [unreadCount, setUnreadCount] = useState(0);
   const [pendingCount, setPendingCount] = useState(0);
@@ -42,6 +48,7 @@ export function NomadApp() {
       setProfile(null);
       setLoadError(null);
       setActiveChat(null);
+      setActiveEventChat(null);
       setInitializing(false);
       return;
     }
@@ -149,6 +156,7 @@ export function NomadApp() {
     await supabase.auth.signOut();
     setProfile(null);
     setActiveChat(null);
+    setActiveEventChat(null);
     setActiveTab("discover");
   };
 
@@ -241,6 +249,20 @@ export function NomadApp() {
     );
   }
 
+  if (activeEventChat) {
+    return (
+      <EventChatThread
+        event={activeEventChat.event}
+        currentUserId={profile.id}
+        onBack={() => {
+          const backTab = activeEventChat.returnTab;
+          setActiveEventChat(null);
+          setActiveTab(backTab);
+        }}
+      />
+    );
+  }
+
   return (
     <div className="flex-1 flex flex-col min-h-0 bg-[#4A82A0]">
       {activeTab === "discover" && (
@@ -253,11 +275,23 @@ export function NomadApp() {
         />
       )}
 
+      {activeTab === "events" && (
+        <EventsScreen
+          currentUser={profile}
+          onOpenEventChat={(event) =>
+            setActiveEventChat({ event, returnTab: "events" })
+          }
+        />
+      )}
+
       {activeTab === "chats" && (
         <ChatsScreen
           currentUserId={profile.id}
           onOpenChat={(conversationId, peer) =>
             setActiveChat({ conversationId, peer })
+          }
+          onOpenEventChat={(event) =>
+            setActiveEventChat({ event, returnTab: "chats" })
           }
           onUnreadCountChange={setUnreadCount}
         />

@@ -1,27 +1,44 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Loader2, MessageSquarePlus, Search, X } from "lucide-react";
+import {
+  BellOff,
+  Calendar,
+  Loader2,
+  MessageSquarePlus,
+  Search,
+  X,
+} from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
 import { createClient } from "@/lib/supabase/client";
 import { formatShortTime, normalizeUsername } from "@/lib/helpers";
-import type { ConversationRow, ConversationWithPeer, Profile } from "@/lib/types";
+import type {
+  ConversationRow,
+  ConversationWithPeer,
+  EventParticipantRow,
+  EventRow,
+  EventWithDetails,
+  Profile,
+} from "@/lib/types";
 import { Avatar } from "./Avatar";
 import { PushNotificationCard } from "./PushNotificationCard";
 
 interface ChatsScreenProps {
   currentUserId: string;
   onOpenChat: (conversationId: string, peer: Profile) => void;
+  onOpenEventChat: (event: EventWithDetails) => void;
   onUnreadCountChange: (count: number) => void;
 }
 
 export function ChatsScreen({
   currentUserId,
   onOpenChat,
+  onOpenEventChat,
   onUnreadCountChange,
 }: ChatsScreenProps) {
   const { t, locale } = useI18n();
   const [conversations, setConversations] = useState<ConversationWithPeer[]>([]);
+  const [eventChats, setEventChats] = useState<EventWithDetails[]>([]);
   const [neighbors, setNeighbors] = useState<Profile[]>([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
@@ -30,30 +47,39 @@ export function ChatsScreen({
   const loadData = useCallback(async () => {
     const supabase = createClient();
 
-    const [{ data: convoData }, { data: neighborData }, { data: unreadData }] =
-      await Promise.all([
-        supabase
-          .from("conversations")
-          .select("*")
-          .order("last_message_at", { ascending: false }),
-        supabase
-          .from("profiles")
-          .select("*")
-          .eq("status", "approved")
-          .neq("id", currentUserId)
-          .order("display_name", { ascending: true }),
-        supabase
-          .from("messages")
-          .select("conversation_id")
-          .neq("sender_id", currentUserId)
-          .is("read_at", null),
-      ]);
+    const [
+      { data: convoData },
+      { data: neighborData },
+      { data: unreadData },
+      { data: eventRows },
+      { data: participantRows },
+    ] = await Promise.all([
+      supabase
+        .from("conversations")
+        .select("*")
+        .order("last_message_at", { ascending: false }),
+      supabase
+        .from("profiles")
+        .select("*")
+        .eq("status", "approved")
+        .order("display_name", { ascending: true }),
+      supabase
+        .from("messages")
+        .select("conversation_id")
+        .neq("sender_id", currentUserId)
+        .is("read_at", null),
+      supabase
+        .from("events")
+        .select("*")
+        .order("last_message_at", { ascending: false, nullsFirst: false }),
+      supabase.from("event_participants").select("*"),
+    ]);
 
-    const allNeighbors = (neighborData as Profile[]) ?? [];
-    setNeighbors(allNeighbors);
+    const allApproved = (neighborData as Profile[]) ?? [];
+    setNeighbors(allApproved.filter((p) => p.id !== currentUserId));
 
     const profileMap = new Map<string, Profile>();
-    allNeighbors.forEach((p) => profileMap.set(p.id, p));
+    allApproved.forEach((p) => profileMap.set(p.id, p));
 
     const unreadMap = new Map<string, number>();
     (unreadData ?? []).forEach((row: { conversation_id: string }) => {
@@ -63,21 +89,72 @@ export function ChatsScreen({
       );
     });
 
-    const enriched: ConversationWithPeer[] = [];
+    const enrichedConvos: ConversationWithPeer[] = [];
     ((convoData as ConversationRow[]) ?? []).forEach((c) => {
       const peerId = c.user_a === currentUserId ? c.user_b : c.user_a;
       const peer = profileMap.get(peerId);
       if (!peer) return;
-      enriched.push({
+      enrichedConvos.push({
         ...c,
         peer,
         unreadCount: unreadMap.get(c.id) ?? 0,
       });
     });
 
-    setConversations(enriched);
-    const totalUnread = enriched.reduce((sum, c) => sum + c.unreadCount, 0);
-    onUnreadCountChange(totalUnread);
+    // Build joined event group chats
+    const partsByEvent = new Map<string, EventParticipantRow[]>();
+    ((participantRows as EventParticipantRow[]) ?? []).forEach((row) => {
+      const list = partsByEvent.get(row.event_id) ?? [];
+      list.push(row);
+      partsByEvent.set(row.event_id, list);
+    });
+
+    const myEvents: EventWithDetails[] = [];
+    let unreadEventChats = 0;
+
+    ((eventRows as EventRow[]) ?? []).forEach((ev) => {
+      const rows = partsByEvent.get(ev.id) ?? [];
+      const myRow = rows.find((r) => r.user_id === currentUserId);
+      if (!myRow) return;
+
+      const participants: Profile[] = [];
+      rows.forEach((r) => {
+        const prof = profileMap.get(r.user_id);
+        if (prof) participants.push(prof);
+      });
+
+      if (
+        ev.last_message_at &&
+        new Date(ev.last_message_at).getTime() >
+          new Date(myRow.last_read_at).getTime()
+      ) {
+        unreadEventChats += 1;
+      }
+
+      myEvents.push({
+        ...ev,
+        creator: profileMap.get(ev.creator_id) ?? null,
+        participants,
+        isAttending: true,
+        notificationsMuted: myRow.notifications_muted,
+        lastReadAt: myRow.last_read_at,
+      });
+    });
+
+    myEvents.sort((a, b) => {
+      const ta = new Date(a.last_message_at ?? a.created_at).getTime();
+      const tb = new Date(b.last_message_at ?? b.created_at).getTime();
+      return tb - ta;
+    });
+
+    setConversations(enrichedConvos);
+    setEventChats(myEvents);
+
+    const totalDmUnread = enrichedConvos.reduce(
+      (sum, c) => sum + c.unreadCount,
+      0
+    );
+    onUnreadCountChange(totalDmUnread + unreadEventChats);
     setLoading(false);
   }, [currentUserId, onUnreadCountChange]);
 
@@ -95,6 +172,16 @@ export function ChatsScreen({
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "messages" },
+        () => loadData()
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "events" },
+        () => loadData()
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "event_participants" },
         () => loadData()
       )
       .subscribe();
@@ -123,6 +210,16 @@ export function ChatsScreen({
     );
   }, [conversations, trimmed, normalizedQuery, lowerQuery]);
 
+  const filteredEvents = useMemo(() => {
+    if (!trimmed) return eventChats;
+    return eventChats.filter(
+      (ev) =>
+        ev.title.toLowerCase().includes(lowerQuery) ||
+        ev.location.toLowerCase().includes(lowerQuery) ||
+        (ev.last_message_preview ?? "").toLowerCase().includes(lowerQuery)
+    );
+  }, [eventChats, trimmed, lowerQuery]);
+
   // Search approved neighbors by @username or display name so anyone can DM directly
   const matchingNeighbors = useMemo(() => {
     if (!trimmed) return [];
@@ -148,6 +245,12 @@ export function ChatsScreen({
       setOpeningId(null);
     }
   };
+
+  const hasAnyInboxItems = conversations.length > 0 || eventChats.length > 0;
+  const hasAnyFilteredResults =
+    filteredChats.length > 0 ||
+    filteredEvents.length > 0 ||
+    matchingNeighbors.length > 0;
 
   return (
     <div className="flex-1 flex flex-col min-h-0 bg-[#4A82A0]">
@@ -188,7 +291,7 @@ export function ChatsScreen({
           <div className="flex-1 flex items-center justify-center">
             <Loader2 className="w-6 h-6 animate-spin text-[#4A82A0]" />
           </div>
-        ) : !trimmed && conversations.length === 0 ? (
+        ) : !trimmed && !hasAnyInboxItems ? (
           <div className="flex-1 flex flex-col items-center justify-center text-center px-6">
             <p className="font-condensed text-2xl font-extrabold uppercase text-neutral-800">
               {t.chats.emptyTitle}
@@ -197,18 +300,97 @@ export function ChatsScreen({
               {t.chats.emptySubtitle}
             </p>
           </div>
-        ) : trimmed &&
-          filteredChats.length === 0 &&
-          matchingNeighbors.length === 0 ? (
+        ) : trimmed && !hasAnyFilteredResults ? (
           <div className="flex-1 flex items-center justify-center text-center px-6 text-sm text-neutral-400">
             {t.chats.noResults}
           </div>
         ) : (
           <div className="space-y-5">
-            {/* Existing Chats */}
+            {/* Joined Event Group Chats */}
+            {filteredEvents.length > 0 && (
+              <div className="space-y-1">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 mb-2">
+                  {t.chats.sectionEvents}
+                </p>
+                {filteredEvents.map((ev) => {
+                  const hasUnread = Boolean(
+                    ev.last_message_at &&
+                      ev.lastReadAt &&
+                      new Date(ev.last_message_at).getTime() >
+                        new Date(ev.lastReadAt).getTime()
+                  );
+                  const preview = ev.last_message_preview
+                    ? ev.last_message_sender_name
+                      ? `${ev.last_message_sender_name}: ${ev.last_message_preview}`
+                      : ev.last_message_preview
+                    : `${ev.participants.length} ${t.events.goingCount} · ${ev.location}`;
+
+                  return (
+                    <button
+                      key={ev.id}
+                      type="button"
+                      onClick={() => onOpenEventChat(ev)}
+                      className="w-full py-2.5 px-1.5 rounded-2xl hover:bg-neutral-50 active:bg-neutral-100 flex items-center gap-3.5 text-left transition-colors cursor-pointer"
+                    >
+                      {ev.image_url ? (
+                        <img
+                          src={ev.image_url}
+                          alt={ev.title}
+                          className="w-12 h-12 rounded-2xl object-cover shrink-0 bg-neutral-100"
+                        />
+                      ) : (
+                        <div className="w-12 h-12 rounded-2xl bg-[#4A82A0]/15 text-[#4A82A0] flex items-center justify-center shrink-0">
+                          <Calendar className="w-5 h-5" />
+                        </div>
+                      )}
+
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <span className="font-condensed text-[21px] font-extrabold uppercase tracking-tight text-black leading-tight truncate">
+                              {ev.title}
+                            </span>
+                            <span className="px-1.5 py-0.5 rounded bg-[#4A82A0]/12 text-[#4A82A0] text-[10px] font-bold uppercase shrink-0">
+                              {t.chats.eventBadge}
+                            </span>
+                          </div>
+                          <span className="text-[11px] text-neutral-400 shrink-0">
+                            {formatShortTime(
+                              ev.last_message_at ?? ev.created_at,
+                              locale
+                            )}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between gap-2 mt-0.5">
+                          <p
+                            className={`text-xs truncate ${
+                              hasUnread
+                                ? "text-neutral-900 font-semibold"
+                                : "text-neutral-500"
+                            }`}
+                          >
+                            {preview}
+                          </p>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            {ev.notificationsMuted && (
+                              <BellOff className="w-3.5 h-3.5 text-neutral-400" />
+                            )}
+                            {hasUnread && (
+                              <span className="w-2.5 h-2.5 rounded-full bg-[#4A82A0]" />
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Existing 1-on-1 Chats */}
             {filteredChats.length > 0 && (
               <div className="space-y-1">
-                {trimmed && (
+                {(trimmed || filteredEvents.length > 0) && (
                   <p className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 mb-2">
                     {t.chats.sectionChats}
                   </p>

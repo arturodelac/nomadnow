@@ -158,6 +158,9 @@ export function triggerPushNotification(
     | { type: "connection"; targetUserId: string; conversationId: string }
     | { type: "new_signup" }
     | { type: "approved"; targetUserId: string }
+    | { type: "event_created"; eventId: string }
+    | { type: "event_rsvp"; eventId: string }
+    | { type: "event_message"; eventId: string; preview: string }
 ): void {
   fetch("/api/push/notify", {
     method: "POST",
