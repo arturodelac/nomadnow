@@ -9,6 +9,7 @@ import {
   Send,
 } from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
+import { triggerPushNotification } from "@/lib/push/client";
 import { createClient } from "@/lib/supabase/client";
 import { formatShortTime } from "@/lib/helpers";
 import type { MessageRow, Profile } from "@/lib/types";
@@ -129,6 +130,11 @@ export function ChatThread({
           prev.some((m) => m.id === inserted.id) ? prev : [...prev, inserted]
         );
         scrollToBottom();
+        triggerPushNotification({
+          type: "message",
+          conversationId,
+          preview: body,
+        });
       }
     } finally {
       setSending(false);

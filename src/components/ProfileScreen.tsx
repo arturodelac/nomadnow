@@ -16,6 +16,7 @@ import { compressImageFile } from "@/lib/helpers";
 import type { Profile } from "@/lib/types";
 import { Avatar } from "./Avatar";
 import { LanguageToggle } from "./LanguageToggle";
+import { PushNotificationCard } from "./PushNotificationCard";
 
 interface ProfileScreenProps {
   profile: Profile;
@@ -259,6 +260,9 @@ export function ProfileScreen({
             {savedToast ? t.profile.saved : t.profile.saveChanges}
           </button>
         </form>
+
+        {/* Push Notifications */}
+        <PushNotificationCard userId={profile.id} variant="profile" />
 
         {/* Reset Skipped Profiles */}
         <div className="p-4 rounded-2xl bg-neutral-50 border border-neutral-100 space-y-2.5">

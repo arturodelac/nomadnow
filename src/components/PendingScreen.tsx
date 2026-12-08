@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import type { Profile } from "@/lib/types";
 import { Avatar } from "./Avatar";
 import { LanguageToggle } from "./LanguageToggle";
+import { PushNotificationCard } from "./PushNotificationCard";
 
 interface PendingScreenProps {
   profile: Profile;
@@ -201,6 +202,9 @@ export function PendingScreen({
             </form>
           ) : (
             <div className="mt-6 space-y-2.5">
+              {!isRejected && (
+                <PushNotificationCard userId={profile.id} variant="pending" />
+              )}
               <button
                 type="button"
                 onClick={handleCheck}

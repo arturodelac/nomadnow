@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { Camera, Eye, EyeOff, Loader2, X } from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
+import { triggerPushNotification } from "@/lib/push/client";
 import { createClient } from "@/lib/supabase/client";
 import {
   isValidUsername,
@@ -141,6 +142,7 @@ export function AuthScreen({
         return;
       }
 
+      triggerPushNotification({ type: "new_signup" });
       await onAuthenticated();
     } catch {
       setError(t.common.errorGeneric);

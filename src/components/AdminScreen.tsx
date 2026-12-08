@@ -10,6 +10,7 @@ import {
   X,
 } from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
+import { triggerPushNotification } from "@/lib/push/client";
 import { createClient } from "@/lib/supabase/client";
 import type { AccountStatus, AdminResident, Profile } from "@/lib/types";
 import { Avatar } from "./Avatar";
@@ -83,6 +84,9 @@ export function AdminScreen({
           onPendingCountChange(next.filter((r) => r.status === "pending").length);
           return next;
         });
+        if (status === "approved") {
+          triggerPushNotification({ type: "approved", targetUserId: userId });
+        }
       }
     } finally {
       setBusyId(null);

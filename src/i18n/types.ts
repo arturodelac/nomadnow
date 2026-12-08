@@ -69,8 +69,8 @@ export interface Messages {
     pass: string;
     connect: string;
     noBio: string;
-    matchTitle: string;
-    matchSubtitle: string;
+    connectionTitle: string;
+    connectionSubtitle: string;
     sayHi: string;
     keepBrowsing: string;
   };
@@ -83,7 +83,7 @@ export interface Messages {
     sectionNeighbors: string;
     noResults: string;
     startDm: string;
-    matchedBadge: string;
+    connectedBadge: string;
     dmBadge: string;
     sayHello: string;
     typeMessage: string;
@@ -131,6 +131,19 @@ export interface Messages {
     resetPasswordPrompt: string;
     searchResidents: string;
     adminBadge: string;
+  };
+  notifications: {
+    title: string;
+    subtitle: string;
+    enableBtn: string;
+    disableBtn: string;
+    enabledBadge: string;
+    iosInstallHint: string;
+    deniedHint: string;
+    unsupportedHint: string;
+    chatsPrompt: string;
+    pendingBtn: string;
+    pendingEnabled: string;
   };
   setup: {
     title: string;

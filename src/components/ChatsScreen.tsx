@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { formatShortTime, normalizeUsername } from "@/lib/helpers";
 import type { ConversationRow, ConversationWithPeer, Profile } from "@/lib/types";
 import { Avatar } from "./Avatar";
+import { PushNotificationCard } from "./PushNotificationCard";
 
 interface ChatsScreenProps {
   currentUserId: string;
@@ -180,6 +181,8 @@ export function ChatsScreen({
             </button>
           )}
         </div>
+
+        <PushNotificationCard userId={currentUserId} variant="banner" />
 
         {loading ? (
           <div className="flex-1 flex items-center justify-center">

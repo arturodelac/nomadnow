@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, Loader2, MessageCircle, RotateCcw, Sparkles, X } from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
+import { triggerPushNotification } from "@/lib/push/client";
 import { createClient } from "@/lib/supabase/client";
 import type { Profile } from "@/lib/types";
 import { Avatar } from "./Avatar";
@@ -99,9 +100,15 @@ export function DiscoverScreen({
       });
 
       if (!error && data?.matched && data?.conversation_id) {
+        const conversationId = data.conversation_id as string;
         setMatchModal({
           peer: target,
-          conversationId: data.conversation_id as string,
+          conversationId,
+        });
+        triggerPushNotification({
+          type: "connection",
+          targetUserId: target.id,
+          conversationId,
         });
       }
     } finally {
@@ -315,13 +322,13 @@ export function DiscoverScreen({
 
             <div>
               <h3 className="font-display text-3xl text-[#4A82A0] tracking-tight">
-                {t.discover.matchTitle}
+                {t.discover.connectionTitle}
               </h3>
               <p className="mt-1.5 text-sm text-neutral-600">
                 <span className="font-bold text-neutral-900">
                   {matchModal.peer.display_name}
                 </span>{" "}
-                — {t.discover.matchSubtitle}
+                — {t.discover.connectionSubtitle}
               </p>
             </div>
 
