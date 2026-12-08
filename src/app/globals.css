@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-nomad-blue: #4a82a0;
+  --color-nomad-blue-dark: #3b6b85;
+  --color-nomad-red: #a82337;
+  --color-nomad-red-dark: #8e1c2e;
+  --color-nomad-green: #4ba572;
+  --color-nomad-green-dark: #3d8c5f;
+  --color-nomad-pill: #d4d4d4;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-archivo-black), Impact, sans-serif;
+  --font-condensed: var(--font-barlow-condensed), ui-sans-serif, sans-serif;
+}
+
+:root {
+  --nomad-blue: #4a82a0;
+  --nomad-red: #a82337;
+  --nomad-green: #4ba572;
+}
+
+html,
+body {
+  height: 100%;
+  background-color: #10161b;
+  color: #111827;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+@media (max-width: 640px) {
+  html,
+  body {
+    background-color: #4a82a0;
+  }
+}
+
+.font-display {
+  font-family: var(--font-archivo-black), Impact, sans-serif;
+}
+
+.font-condensed {
+  font-family: var(--font-barlow-condensed), ui-sans-serif, sans-serif;
+}
+
+.safe-bottom {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+.safe-top {
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+}
