@@ -1,7 +1,5 @@
 "use client";
 
-import { createClient } from "@/lib/supabase/client";
-
 export type PushSupportState =
   | "unsupported"
   | "ios-needs-install"
@@ -62,7 +60,7 @@ export async function getPushState(): Promise<PushSupportState> {
   }
 
   try {
-    const registration = await navigator.serviceWorker.getRegistration("/sw.js");
+    const registration = await navigator.serviceWorker.getRegistration("/");
     if (!registration) return "unsubscribed";
     const sub = await registration.pushManager.getSubscription();
     return sub ? "subscribed" : "unsubscribed";
@@ -71,7 +69,7 @@ export async function getPushState(): Promise<PushSupportState> {
   }
 }
 
-export async function subscribeToPush(userId: string): Promise<PushSupportState> {
+export async function subscribeToPush(_userId: string): Promise<PushSupportState> {
   const vapidPublic = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY?.trim();
   if (!vapidPublic) return "missing-key";
 
@@ -113,21 +111,20 @@ export async function subscribeToPush(userId: string): Promise<PushSupportState>
     throw new Error("Invalid push subscription");
   }
 
-  const supabase = createClient();
-  const { error } = await supabase.from("push_subscriptions").upsert(
-    {
-      user_id: userId,
+  const res = await fetch("/api/push/subscribe", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
       endpoint: json.endpoint,
       p256dh,
       auth,
-      user_agent: navigator.userAgent.slice(0, 200),
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: "endpoint" }
-  );
+      userAgent: navigator.userAgent.slice(0, 200),
+    }),
+  });
 
-  if (error) {
-    throw error;
+  if (!res.ok) {
+    const errJson = (await res.json().catch(() => ({}))) as { error?: string };
+    throw new Error(errJson.error || `Subscribe failed (${res.status})`);
   }
 
   return "subscribed";
@@ -136,17 +133,37 @@ export async function subscribeToPush(userId: string): Promise<PushSupportState>
 export async function unsubscribeFromPush(): Promise<PushSupportState> {
   if (!("serviceWorker" in navigator)) return "unsubscribed";
 
-  const registration = await navigator.serviceWorker.getRegistration("/sw.js");
+  const registration = await navigator.serviceWorker.getRegistration("/");
   const subscription = await registration?.pushManager.getSubscription();
 
   if (subscription) {
     const endpoint = subscription.endpoint;
     await subscription.unsubscribe();
-    const supabase = createClient();
-    await supabase.from("push_subscriptions").delete().eq("endpoint", endpoint);
+    await fetch("/api/push/subscribe", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ endpoint }),
+    }).catch(() => {});
   }
 
   return "unsubscribed";
+}
+
+export async function sendTestPush(): Promise<{
+  sent: number;
+  totalSubs: number;
+  error?: string;
+}> {
+  const res = await fetch("/api/push/notify", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ type: "test" }),
+  });
+  return (await res.json()) as {
+    sent: number;
+    totalSubs: number;
+    error?: string;
+  };
 }
 
 /**

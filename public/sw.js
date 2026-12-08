@@ -34,9 +34,7 @@ self.addEventListener("push", (event) => {
     self.registration.showNotification(payload.title, {
       body: payload.body,
       icon: "/icon.svg",
-      badge: "/icon.svg",
       tag: payload.tag,
-      renotify: true,
       data: { url: payload.url },
     })
   );

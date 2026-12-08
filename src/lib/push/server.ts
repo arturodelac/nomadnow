@@ -8,6 +8,12 @@ export interface PushPayload {
   tag?: string;
 }
 
+export interface PushSendResult {
+  sent: number;
+  totalSubs: number;
+  error?: string;
+}
+
 interface StoredSubscription {
   id: string;
   endpoint: string;
@@ -15,27 +21,43 @@ interface StoredSubscription {
   auth: string;
 }
 
-function configureVapid(): boolean {
+function configureVapid(): { ok: boolean; reason?: string } {
   const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY?.trim();
   const privateKey = process.env.VAPID_PRIVATE_KEY?.trim();
   const subject =
     process.env.VAPID_SUBJECT?.trim() || "mailto:admin@nomadnow.app";
 
   if (!publicKey || !privateKey) {
-    return false;
+    return {
+      ok: false,
+      reason:
+        "Missing NEXT_PUBLIC_VAPID_PUBLIC_KEY or VAPID_PRIVATE_KEY on server",
+    };
   }
 
-  webpush.setVapidDetails(subject, publicKey, privateKey);
-  return true;
+  try {
+    webpush.setVapidDetails(subject, publicKey, privateKey);
+    return { ok: true };
+  } catch (err) {
+    return {
+      ok: false,
+      reason: err instanceof Error ? err.message : "Invalid VAPID config",
+    };
+  }
 }
 
 export async function sendPushToUsers(
   userIds: string[],
   payload: PushPayload
-): Promise<{ sent: number }> {
+): Promise<PushSendResult> {
   const uniqueIds = Array.from(new Set(userIds.filter(Boolean)));
-  if (uniqueIds.length === 0) return { sent: 0 };
-  if (!configureVapid()) return { sent: 0 };
+  if (uniqueIds.length === 0) return { sent: 0, totalSubs: 0 };
+
+  const vapid = configureVapid();
+  if (!vapid.ok) {
+    console.error("Push VAPID config error:", vapid.reason);
+    return { sent: 0, totalSubs: 0, error: vapid.reason };
+  }
 
   const admin = createAdminSupabaseClient();
   const { data: subs, error } = await admin
@@ -43,8 +65,13 @@ export async function sendPushToUsers(
     .select("id, endpoint, p256dh, auth")
     .in("user_id", uniqueIds);
 
-  if (error || !subs || subs.length === 0) {
-    return { sent: 0 };
+  if (error) {
+    console.error("Failed to fetch push_subscriptions:", error.message);
+    return { sent: 0, totalSubs: 0, error: error.message };
+  }
+
+  if (!subs || subs.length === 0) {
+    return { sent: 0, totalSubs: 0, error: "No push subscriptions saved for recipient" };
   }
 
   const bodyString = JSON.stringify({
@@ -55,6 +82,7 @@ export async function sendPushToUsers(
   });
 
   let sent = 0;
+  let lastErr: string | undefined;
   const expiredIds: string[] = [];
 
   await Promise.all(
@@ -76,6 +104,14 @@ export async function sendPushToUsers(
           typeof err === "object" && err !== null && "statusCode" in err
             ? (err as { statusCode?: number }).statusCode
             : undefined;
+        const errBody =
+          typeof err === "object" && err !== null && "body" in err
+            ? String((err as { body?: unknown }).body ?? "")
+            : err instanceof Error
+              ? err.message
+              : "Push failed";
+        lastErr = statusCode ? `HTTP ${statusCode}: ${errBody}` : errBody;
+        console.error("webpush.sendNotification error:", lastErr);
         if (statusCode === 404 || statusCode === 410) {
           expiredIds.push(sub.id);
         }
@@ -87,5 +123,9 @@ export async function sendPushToUsers(
     await admin.from("push_subscriptions").delete().in("id", expiredIds);
   }
 
-  return { sent };
+  return {
+    sent,
+    totalSubs: subs.length,
+    error: sent === 0 ? lastErr : undefined,
+  };
 }
