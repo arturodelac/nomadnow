@@ -289,7 +289,7 @@ export function ChatThread({
             onChange={(e) => setDraft(e.target.value)}
             placeholder={t.chats.typeMessage}
             maxLength={2000}
-            className="flex-1 px-4 py-3 rounded-full bg-neutral-100 text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#4A82A0]"
+            className="flex-1 px-4 py-3 rounded-full bg-neutral-100 text-[16px] sm:text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#4A82A0]"
           />
           <button
             type="submit"
