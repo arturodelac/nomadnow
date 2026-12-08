@@ -4,7 +4,6 @@ import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { sendPushToUsers } from "@/lib/push/server";
 
 type NotifyRequest =
-  | { type: "test" }
   | { type: "message"; conversationId: string; preview: string }
   | { type: "connection"; targetUserId: string; conversationId: string }
   | { type: "new_signup" }
@@ -36,16 +35,6 @@ export async function POST(request: Request) {
 
     if (!caller) {
       return NextResponse.json({ error: "Profile not found" }, { status: 404 });
-    }
-
-    if (body.type === "test") {
-      const result = await sendPushToUsers([caller.id], {
-        title: "NomadNow",
-        body: "Push notifications are working! / ¡Las notificaciones funcionan!",
-        url: "/",
-        tag: `test-${Date.now()}`,
-      });
-      return NextResponse.json(result);
     }
 
     if (body.type === "message") {

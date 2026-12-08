@@ -5,7 +5,6 @@ import { Bell, BellOff, Check, Loader2, X } from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
 import {
   getPushState,
-  sendTestPush,
   subscribeToPush,
   unsubscribeFromPush,
   type PushSupportState,
@@ -25,8 +24,6 @@ export function PushNotificationCard({
   const { t } = useI18n();
   const [state, setState] = useState<PushSupportState | "loading">("loading");
   const [busy, setBusy] = useState(false);
-  const [testing, setTesting] = useState(false);
-  const [testResult, setTestResult] = useState<string | null>(null);
   const [dismissed, setDismissed] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -45,7 +42,6 @@ export function PushNotificationCard({
   const handleEnable = async () => {
     setBusy(true);
     setError(null);
-    setTestResult(null);
     try {
       const next = await subscribeToPush(userId);
       setState(next);
@@ -53,26 +49,6 @@ export function PushNotificationCard({
       setError(err instanceof Error ? err.message : t.common.errorGeneric);
     } finally {
       setBusy(false);
-    }
-  };
-
-  const handleTest = async () => {
-    setTesting(true);
-    setError(null);
-    setTestResult(null);
-    try {
-      // Ensure current browser subscription is synced to current account first
-      await subscribeToPush(userId);
-      const res = await sendTestPush();
-      if (res.sent > 0) {
-        setTestResult(`Sent (${res.sent}/${res.totalSubs})`);
-      } else {
-        setError(res.error || `Not sent (subs: ${res.totalSubs})`);
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : t.common.errorGeneric);
-    } finally {
-      setTesting(false);
     }
   };
 
@@ -192,9 +168,6 @@ export function PushNotificationCard({
           {error}
         </p>
       )}
-      {testResult && (
-        <p className="text-xs font-semibold text-[#2d7a4f]">{testResult}</p>
-      )}
 
       {state === "unsubscribed" && (
         <button
@@ -213,34 +186,19 @@ export function PushNotificationCard({
       )}
 
       {state === "subscribed" && (
-        <div className="space-y-2">
-          <button
-            type="button"
-            disabled={testing || busy}
-            onClick={handleTest}
-            className="w-full py-2.5 rounded-xl bg-[#4A82A0] hover:bg-[#3B6B85] text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
-          >
-            {testing ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-            ) : (
-              <Bell className="w-3.5 h-3.5" />
-            )}
-            Test notification
-          </button>
-          <button
-            type="button"
-            disabled={busy || testing}
-            onClick={handleDisable}
-            className="w-full py-2.5 rounded-xl bg-white border border-neutral-200 hover:border-[#A82337] text-neutral-700 hover:text-[#A82337] text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
-          >
-            {busy ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-            ) : (
-              <BellOff className="w-3.5 h-3.5" />
-            )}
-            {t.notifications.disableBtn}
-          </button>
-        </div>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={handleDisable}
+          className="w-full py-2.5 rounded-xl bg-white border border-neutral-200 hover:border-[#A82337] text-neutral-700 hover:text-[#A82337] text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
+        >
+          {busy ? (
+            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+          ) : (
+            <BellOff className="w-3.5 h-3.5" />
+          )}
+          {t.notifications.disableBtn}
+        </button>
       )}
     </div>
   );

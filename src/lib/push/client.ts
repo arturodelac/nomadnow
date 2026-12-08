@@ -149,23 +149,6 @@ export async function unsubscribeFromPush(): Promise<PushSupportState> {
   return "unsubscribed";
 }
 
-export async function sendTestPush(): Promise<{
-  sent: number;
-  totalSubs: number;
-  error?: string;
-}> {
-  const res = await fetch("/api/push/notify", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ type: "test" }),
-  });
-  return (await res.json()) as {
-    sent: number;
-    totalSubs: number;
-    error?: string;
-  };
-}
-
 /**
  * Fire-and-forget notification trigger called after DB writes succeed.
  */
