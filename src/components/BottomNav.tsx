@@ -42,8 +42,16 @@ export function BottomNav({
     });
   }
 
+  const isBlueAbove = activeTab === "discover";
+
   return (
-    <nav className="bg-white rounded-t-[28px] px-4 pt-2.5 safe-bottom shadow-[0_-6px_24px_rgba(0,0,0,0.08)] shrink-0 border-t border-neutral-100">
+    <nav
+      className={`bg-white px-4 pt-2.5 safe-bottom shrink-0 border-t border-neutral-100 ${
+        isBlueAbove
+          ? "rounded-t-[28px] shadow-[0_-6px_24px_rgba(0,0,0,0.08)]"
+          : ""
+      }`}
+    >
       <div className="flex items-center justify-around">
         {items.map((item) => {
           const Icon = item.icon;

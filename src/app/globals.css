@@ -49,5 +49,23 @@ body {
 }
 
 .safe-top {
-  padding-top: calc(env(safe-area-inset-top, 0px) + 1.5rem);
+  padding-top: calc(env(safe-area-inset-top, 0px) + 1.25rem);
+}
+
+@media (display-mode: standalone) {
+  .safe-top {
+    padding-top: max(6.25rem, calc(env(safe-area-inset-top, 0px) + 2.5rem));
+  }
+
+  .ios-status-bar-cap {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: env(safe-area-inset-top, 0px);
+    background-color: #4a82a0;
+    z-index: 60;
+    pointer-events: none;
+  }
 }

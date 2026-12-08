@@ -58,6 +58,7 @@ export default function RootLayout({
       className={`${inter.variable} ${archivoBlack.variable} ${barlowCondensed.variable}`}
     >
       <body className="font-sans antialiased">
+        <div className="hidden ios-status-bar-cap" aria-hidden="true" />
         <I18nProvider>
           <div className="fixed inset-0 sm:static sm:min-h-dvh w-full flex justify-center sm:py-4">
             <div className="relative w-full h-full sm:max-w-[430px] sm:h-[min(860px,calc(100dvh-2rem))] bg-[#4A82A0] sm:rounded-[34px] sm:shadow-2xl overflow-hidden flex flex-col">
