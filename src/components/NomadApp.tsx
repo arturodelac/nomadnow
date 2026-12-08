@@ -11,6 +11,7 @@ import { BottomNav, type AppTab } from "./BottomNav";
 import { ChatsScreen } from "./ChatsScreen";
 import { ChatThread } from "./ChatThread";
 import { DiscoverScreen } from "./DiscoverScreen";
+import { DiscussionScreen } from "./DiscussionScreen";
 import { EventChatThread } from "./EventChatThread";
 import { EventsScreen } from "./EventsScreen";
 import { PendingScreen } from "./PendingScreen";
@@ -273,6 +274,10 @@ export function NomadApp() {
             setActiveChat({ conversationId, peer })
           }
         />
+      )}
+
+      {activeTab === "discussions" && (
+        <DiscussionScreen currentUser={profile} />
       )}
 
       {activeTab === "events" && (

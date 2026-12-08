@@ -15,6 +15,7 @@ export interface Messages {
   };
   nav: {
     discover: string;
+    discussions: string;
     events: string;
     chats: string;
     profile: string;
@@ -134,6 +135,27 @@ export interface Messages {
     resetPasswordPrompt: string;
     searchResidents: string;
     adminBadge: string;
+  };
+  discussions: {
+    title: string;
+    newPostBtn: string;
+    createTitle: string;
+    emptyTitle: string;
+    emptySubtitle: string;
+    fieldTitle: string;
+    fieldTitlePlaceholder: string;
+    fieldBody: string;
+    fieldBodyPlaceholder: string;
+    fieldImage: string;
+    pickImage: string;
+    publishBtn: string;
+    commentsLabel: string;
+    noComments: string;
+    commentPlaceholder: string;
+    postComment: string;
+    deletePost: string;
+    deletePostConfirm: string;
+    deleteCommentConfirm: string;
   };
   events: {
     title: string;

@@ -84,3 +84,39 @@ export interface EventMessageRow {
   body: string;
   created_at: string;
 }
+
+export interface DiscussionPostRow {
+  id: string;
+  author_id: string;
+  title: string;
+  body: string;
+  image_url: string | null;
+  created_at: string;
+}
+
+export interface DiscussionVoteRow {
+  post_id: string;
+  user_id: string;
+  vote: -1 | 1;
+  created_at: string;
+}
+
+export interface DiscussionCommentRow {
+  id: string;
+  post_id: string;
+  author_id: string;
+  body: string;
+  created_at: string;
+}
+
+export interface DiscussionCommentWithAuthor extends DiscussionCommentRow {
+  author: Profile | null;
+}
+
+export interface DiscussionPostWithDetails extends DiscussionPostRow {
+  author: Profile | null;
+  likesCount: number;
+  dislikesCount: number;
+  myVote: -1 | 0 | 1;
+  commentsCount: number;
+}

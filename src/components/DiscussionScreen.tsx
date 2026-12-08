@@ -1,0 +1,806 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  ArrowLeft,
+  Camera,
+  Loader2,
+  MessageSquare,
+  Plus,
+  Send,
+  ThumbsDown,
+  ThumbsUp,
+  Trash2,
+  X,
+} from "lucide-react";
+import { useI18n } from "@/i18n/I18nProvider";
+import { compressImageFile, formatShortTime } from "@/lib/helpers";
+import { createClient } from "@/lib/supabase/client";
+import type {
+  DiscussionCommentRow,
+  DiscussionCommentWithAuthor,
+  DiscussionPostRow,
+  DiscussionPostWithDetails,
+  DiscussionVoteRow,
+  Profile,
+} from "@/lib/types";
+import { Avatar } from "./Avatar";
+
+interface DiscussionScreenProps {
+  currentUser: Profile;
+}
+
+export function DiscussionScreen({ currentUser }: DiscussionScreenProps) {
+  const { t, locale } = useI18n();
+  const [posts, setPosts] = useState<DiscussionPostWithDetails[]>([]);
+  const [profilesById, setProfilesById] = useState<Map<string, Profile>>(
+    () => new Map()
+  );
+  const [loading, setLoading] = useState(true);
+  const [selectedPostId, setSelectedPostId] = useState<string | null>(null);
+
+  // Comments state for selected post
+  const [comments, setComments] = useState<DiscussionCommentWithAuthor[]>([]);
+  const [loadingComments, setLoadingComments] = useState(false);
+  const [commentDraft, setCommentDraft] = useState("");
+  const [sendingComment, setSendingComment] = useState(false);
+
+  // Create post modal state
+  const [showCreate, setShowCreate] = useState(false);
+  const [title, setTitle] = useState("");
+  const [body, setBody] = useState("");
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const loadPosts = useCallback(async () => {
+    const supabase = createClient();
+    const [
+      { data: postRows },
+      { data: voteRows },
+      { data: commentRows },
+      { data: profileRows },
+    ] = await Promise.all([
+      supabase
+        .from("discussion_posts")
+        .select("*")
+        .order("created_at", { ascending: false }),
+      supabase.from("discussion_votes").select("*"),
+      supabase.from("discussion_comments").select("id, post_id"),
+      supabase.from("profiles").select("*").eq("status", "approved"),
+    ]);
+
+    const profileMap = new Map<string, Profile>();
+    ((profileRows as Profile[]) ?? []).forEach((p) => profileMap.set(p.id, p));
+    setProfilesById(profileMap);
+
+    const likesMap = new Map<string, number>();
+    const dislikesMap = new Map<string, number>();
+    const myVoteMap = new Map<string, -1 | 1>();
+
+    ((voteRows as DiscussionVoteRow[]) ?? []).forEach((v) => {
+      if (v.vote === 1) {
+        likesMap.set(v.post_id, (likesMap.get(v.post_id) ?? 0) + 1);
+      } else if (v.vote === -1) {
+        dislikesMap.set(v.post_id, (dislikesMap.get(v.post_id) ?? 0) + 1);
+      }
+      if (v.user_id === currentUser.id) {
+        myVoteMap.set(v.post_id, v.vote);
+      }
+    });
+
+    const commentsCountMap = new Map<string, number>();
+    ((commentRows as { id: string; post_id: string }[]) ?? []).forEach((c) => {
+      commentsCountMap.set(
+        c.post_id,
+        (commentsCountMap.get(c.post_id) ?? 0) + 1
+      );
+    });
+
+    const enriched: DiscussionPostWithDetails[] = (
+      (postRows as DiscussionPostRow[]) ?? []
+    ).map((p) => ({
+      ...p,
+      author: profileMap.get(p.author_id) ?? null,
+      likesCount: likesMap.get(p.id) ?? 0,
+      dislikesCount: dislikesMap.get(p.id) ?? 0,
+      myVote: myVoteMap.get(p.id) ?? 0,
+      commentsCount: commentsCountMap.get(p.id) ?? 0,
+    }));
+
+    setPosts(enriched);
+    setLoading(false);
+  }, [currentUser.id]);
+
+  useEffect(() => {
+    loadPosts();
+
+    const supabase = createClient();
+    const channel = supabase
+      .channel(`discussions-feed:${currentUser.id}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "discussion_posts" },
+        () => loadPosts()
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "discussion_votes" },
+        () => loadPosts()
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "discussion_comments" },
+        () => loadPosts()
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [currentUser.id, loadPosts]);
+
+  const loadCommentsForPost = useCallback(
+    async (postId: string) => {
+      setLoadingComments(true);
+      const supabase = createClient();
+      const { data } = await supabase
+        .from("discussion_comments")
+        .select("*")
+        .eq("post_id", postId)
+        .order("created_at", { ascending: true });
+
+      const enriched: DiscussionCommentWithAuthor[] = (
+        (data as DiscussionCommentRow[]) ?? []
+      ).map((c) => ({
+        ...c,
+        author: profilesById.get(c.author_id) ?? null,
+      }));
+      setComments(enriched);
+      setLoadingComments(false);
+    },
+    [profilesById]
+  );
+
+  useEffect(() => {
+    if (!selectedPostId) {
+      setComments([]);
+      return;
+    }
+
+    loadCommentsForPost(selectedPostId);
+
+    const supabase = createClient();
+    const channel = supabase
+      .channel(`discussion-comments:${selectedPostId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "discussion_comments",
+          filter: `post_id=eq.${selectedPostId}`,
+        },
+        () => loadCommentsForPost(selectedPostId)
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [selectedPostId, loadCommentsForPost]);
+
+  const selectedPost = useMemo(
+    () => posts.find((p) => p.id === selectedPostId) ?? null,
+    [posts, selectedPostId]
+  );
+
+  const handleVote = async (post: DiscussionPostWithDetails, value: 1 | -1) => {
+    const nextVote: -1 | 0 | 1 = post.myVote === value ? 0 : value;
+
+    // Optimistic update
+    setPosts((prev) =>
+      prev.map((p) => {
+        if (p.id !== post.id) return p;
+        let likes = p.likesCount;
+        let dislikes = p.dislikesCount;
+        if (p.myVote === 1) likes -= 1;
+        if (p.myVote === -1) dislikes -= 1;
+        if (nextVote === 1) likes += 1;
+        if (nextVote === -1) dislikes += 1;
+        return {
+          ...p,
+          myVote: nextVote,
+          likesCount: Math.max(0, likes),
+          dislikesCount: Math.max(0, dislikes),
+        };
+      })
+    );
+
+    const supabase = createClient();
+    if (nextVote === 0) {
+      await supabase
+        .from("discussion_votes")
+        .delete()
+        .eq("post_id", post.id)
+        .eq("user_id", currentUser.id);
+    } else {
+      await supabase.from("discussion_votes").upsert(
+        {
+          post_id: post.id,
+          user_id: currentUser.id,
+          vote: nextVote,
+        },
+        { onConflict: "post_id,user_id" }
+      );
+    }
+  };
+
+  const handleDeletePost = async (post: DiscussionPostWithDetails) => {
+    if (!window.confirm(t.discussions.deletePostConfirm)) return;
+    const supabase = createClient();
+    const { error } = await supabase
+      .from("discussion_posts")
+      .delete()
+      .eq("id", post.id);
+    if (!error) {
+      setSelectedPostId(null);
+      await loadPosts();
+    }
+  };
+
+  const handleSendComment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedPostId) return;
+    const trimmed = commentDraft.trim();
+    if (!trimmed || sendingComment) return;
+
+    setSendingComment(true);
+    setCommentDraft("");
+
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.from("discussion_comments").insert({
+        post_id: selectedPostId,
+        author_id: currentUser.id,
+        body: trimmed.slice(0, 1000),
+      });
+      if (error) {
+        setCommentDraft(trimmed);
+      } else {
+        await Promise.all([loadCommentsForPost(selectedPostId), loadPosts()]);
+      }
+    } finally {
+      setSendingComment(false);
+    }
+  };
+
+  const handleDeleteComment = async (commentId: string) => {
+    if (!selectedPostId) return;
+    if (!window.confirm(t.discussions.deleteCommentConfirm)) return;
+    const supabase = createClient();
+    const { error } = await supabase
+      .from("discussion_comments")
+      .delete()
+      .eq("id", commentId);
+    if (!error) {
+      await Promise.all([loadCommentsForPost(selectedPostId), loadPosts()]);
+    }
+  };
+
+  const handlePickImage = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (imagePreview) URL.revokeObjectURL(imagePreview);
+    setImageFile(file);
+    setImagePreview(URL.createObjectURL(file));
+  };
+
+  const clearCreateForm = () => {
+    setTitle("");
+    setBody("");
+    if (imagePreview) URL.revokeObjectURL(imagePreview);
+    setImageFile(null);
+    setImagePreview(null);
+    setCreateError(null);
+    if (fileRef.current) fileRef.current.value = "";
+  };
+
+  const handleCreatePost = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title.trim()) return;
+
+    setCreating(true);
+    setCreateError(null);
+    const supabase = createClient();
+
+    try {
+      let uploadedUrl: string | null = null;
+      if (imageFile) {
+        const compressed = await compressImageFile(imageFile, 1200);
+        const path = `${currentUser.id}/post-${Date.now()}.jpg`;
+        const { error: uploadError } = await supabase.storage
+          .from("discussion-images")
+          .upload(path, compressed, {
+            contentType: "image/jpeg",
+            upsert: true,
+          });
+        if (uploadError) throw uploadError;
+        const { data: urlData } = supabase.storage
+          .from("discussion-images")
+          .getPublicUrl(path);
+        uploadedUrl = urlData.publicUrl;
+      }
+
+      const { error: insertError } = await supabase
+        .from("discussion_posts")
+        .insert({
+          author_id: currentUser.id,
+          title: title.trim().slice(0, 120),
+          body: body.trim().slice(0, 2000),
+          image_url: uploadedUrl,
+        });
+
+      if (insertError) throw insertError;
+
+      clearCreateForm();
+      setShowCreate(false);
+      await loadPosts();
+    } catch {
+      setCreateError(t.common.errorGeneric);
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  // Post Detail + Comments View
+  if (selectedPost) {
+    const canDeletePost =
+      selectedPost.author_id === currentUser.id || currentUser.role === "admin";
+
+    return (
+      <div className="flex-1 flex flex-col min-h-0 bg-[#4A82A0]">
+        <header className="px-4 pb-3 flex items-center gap-3 safe-top shrink-0 text-white">
+          <button
+            type="button"
+            onClick={() => setSelectedPostId(null)}
+            aria-label={t.common.back}
+            className="p-2 -ml-1 rounded-full hover:bg-white/15 cursor-pointer"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </button>
+          <h1 className="font-condensed text-2xl font-extrabold uppercase tracking-tight truncate flex-1">
+            {selectedPost.title}
+          </h1>
+          {canDeletePost && (
+            <button
+              type="button"
+              onClick={() => handleDeletePost(selectedPost)}
+              aria-label={t.discussions.deletePost}
+              className="p-2 rounded-full bg-white/15 hover:bg-[#A82337] text-white transition-colors cursor-pointer"
+            >
+              <Trash2 className="w-4 h-4" />
+            </button>
+          )}
+        </header>
+
+        <div className="flex-1 bg-white rounded-t-[28px] flex flex-col min-h-0 overflow-hidden">
+          <div className="flex-1 overflow-y-auto px-5 pt-5 pb-4 space-y-4">
+            {/* Author Row */}
+            <div className="flex items-center gap-3">
+              <Avatar
+                avatarUrl={selectedPost.author?.avatar_url ?? null}
+                displayName={selectedPost.author?.display_name ?? "?"}
+                username={selectedPost.author?.username}
+                size="sm"
+              />
+              <div className="flex-1 min-w-0">
+                <p className="font-condensed text-lg font-extrabold uppercase text-neutral-900 leading-none truncate">
+                  {selectedPost.author?.display_name ?? "Resident"}
+                </p>
+                <p className="text-[11px] text-neutral-500">
+                  @{selectedPost.author?.username ?? "user"} ·{" "}
+                  {formatShortTime(selectedPost.created_at, locale)}
+                </p>
+              </div>
+            </div>
+
+            {/* Post Content */}
+            <h2 className="font-condensed text-3xl font-extrabold uppercase tracking-tight text-neutral-900 leading-tight">
+              {selectedPost.title}
+            </h2>
+
+            {selectedPost.body && (
+              <p className="text-sm text-neutral-700 leading-relaxed whitespace-pre-wrap break-words">
+                {selectedPost.body}
+              </p>
+            )}
+
+            {selectedPost.image_url && (
+              <div className="rounded-2xl overflow-hidden bg-neutral-100">
+                <img
+                  src={selectedPost.image_url}
+                  alt={selectedPost.title}
+                  className="w-full max-h-80 object-cover"
+                />
+              </div>
+            )}
+
+            {/* Like / Dislike Bar */}
+            <div className="flex items-center gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => handleVote(selectedPost, 1)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer ${
+                  selectedPost.myVote === 1
+                    ? "bg-[#4BA572] text-white"
+                    : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200/80"
+                }`}
+              >
+                <ThumbsUp className="w-3.5 h-3.5" />
+                {selectedPost.likesCount}
+              </button>
+              <button
+                type="button"
+                onClick={() => handleVote(selectedPost, -1)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer ${
+                  selectedPost.myVote === -1
+                    ? "bg-[#A82337] text-white"
+                    : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200/80"
+                }`}
+              >
+                <ThumbsDown className="w-3.5 h-3.5" />
+                {selectedPost.dislikesCount}
+              </button>
+              <span className="ml-auto text-xs font-semibold text-neutral-400 flex items-center gap-1">
+                <MessageSquare className="w-3.5 h-3.5" />
+                {comments.length} {t.discussions.commentsLabel}
+              </span>
+            </div>
+
+            {/* Comments List */}
+            <div className="pt-3 border-t border-neutral-100 space-y-3">
+              {loadingComments ? (
+                <div className="py-6 flex justify-center">
+                  <Loader2 className="w-5 h-5 animate-spin text-[#4A82A0]" />
+                </div>
+              ) : comments.length === 0 ? (
+                <p className="text-center text-xs text-neutral-400 py-6">
+                  {t.discussions.noComments}
+                </p>
+              ) : (
+                comments.map((c) => {
+                  const canDeleteComment =
+                    c.author_id === currentUser.id ||
+                    currentUser.role === "admin";
+                  return (
+                    <div
+                      key={c.id}
+                      className="flex items-start gap-2.5 p-3 rounded-2xl bg-neutral-50"
+                    >
+                      <Avatar
+                        avatarUrl={c.author?.avatar_url ?? null}
+                        displayName={c.author?.display_name ?? "?"}
+                        username={c.author?.username}
+                        size="sm"
+                        className="!w-8 !h-8 !text-xs"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="text-xs font-bold text-neutral-900 truncate">
+                            {c.author?.display_name ?? "Resident"}{" "}
+                            <span className="font-normal text-neutral-400">
+                              · {formatShortTime(c.created_at, locale)}
+                            </span>
+                          </p>
+                          {canDeleteComment && (
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteComment(c.id)}
+                              className="p-1 text-neutral-400 hover:text-[#A82337] cursor-pointer"
+                              aria-label="Delete comment"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+                        <p className="mt-0.5 text-sm text-neutral-700 leading-snug whitespace-pre-wrap break-words">
+                          {c.body}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </div>
+
+          {/* Comment Composer */}
+          <form
+            onSubmit={handleSendComment}
+            className="px-3.5 py-2.5 border-t border-neutral-100 bg-white flex items-center gap-2 shrink-0"
+          >
+            <input
+              type="text"
+              value={commentDraft}
+              onChange={(e) => setCommentDraft(e.target.value)}
+              placeholder={t.discussions.commentPlaceholder}
+              maxLength={1000}
+              className="flex-1 px-4 py-2.5 rounded-full bg-neutral-100 text-[16px] sm:text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#4A82A0]"
+            />
+            <button
+              type="submit"
+              disabled={!commentDraft.trim() || sendingComment}
+              aria-label={t.discussions.postComment}
+              className="w-10 h-10 rounded-full bg-[#4A82A0] hover:bg-[#3B6B85] disabled:opacity-40 text-white flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+            >
+              <Send className="w-4 h-4" />
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
+  // Main Discussions Feed
+  return (
+    <div className="flex-1 flex flex-col min-h-0 bg-[#4A82A0]">
+      <header className="px-5 pb-4 flex items-center justify-between safe-top shrink-0">
+        <h1 className="font-display text-[36px] sm:text-[40px] tracking-tight text-white uppercase leading-none select-none truncate">
+          {t.discussions.title}
+        </h1>
+        <button
+          type="button"
+          onClick={() => {
+            clearCreateForm();
+            setShowCreate(true);
+          }}
+          className="px-3.5 py-2 rounded-full bg-white text-[#4A82A0] text-xs font-bold uppercase tracking-wide flex items-center gap-1 shadow-xs hover:bg-neutral-50 cursor-pointer shrink-0"
+        >
+          <Plus className="w-4 h-4 stroke-[2.8]" />
+          {t.discussions.newPostBtn}
+        </button>
+      </header>
+
+      <div className="flex-1 bg-white rounded-t-[28px] px-5 pt-5 pb-4 overflow-y-auto flex flex-col min-h-0">
+        {loading ? (
+          <div className="flex-1 flex items-center justify-center">
+            <Loader2 className="w-6 h-6 animate-spin text-[#4A82A0]" />
+          </div>
+        ) : posts.length === 0 ? (
+          <div className="flex-1 flex flex-col items-center justify-center text-center px-6">
+            <div className="w-14 h-14 rounded-full bg-[#4A82A0]/12 text-[#4A82A0] flex items-center justify-center mb-3">
+              <MessageSquare className="w-7 h-7" />
+            </div>
+            <p className="font-condensed text-2xl font-extrabold uppercase text-neutral-800">
+              {t.discussions.emptyTitle}
+            </p>
+            <p className="mt-1.5 text-sm text-neutral-500 max-w-[260px]">
+              {t.discussions.emptySubtitle}
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {posts.map((post) => (
+              <div
+                key={post.id}
+                onClick={() => setSelectedPostId(post.id)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    setSelectedPostId(post.id);
+                  }
+                }}
+                className="rounded-3xl border border-neutral-200/80 bg-white shadow-xs p-4 space-y-3 hover:border-[#4A82A0]/50 transition-colors cursor-pointer"
+              >
+                {/* Author Header */}
+                <div className="flex items-center gap-2.5">
+                  <Avatar
+                    avatarUrl={post.author?.avatar_url ?? null}
+                    displayName={post.author?.display_name ?? "?"}
+                    username={post.author?.username}
+                    size="sm"
+                    className="!w-8 !h-8 !text-xs"
+                  />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-bold text-neutral-900 truncate">
+                      {post.author?.display_name ?? "Resident"}{" "}
+                      <span className="font-normal text-neutral-400">
+                        @{post.author?.username ?? "user"}
+                      </span>
+                    </p>
+                    <p className="text-[11px] text-neutral-400">
+                      {formatShortTime(post.created_at, locale)}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Title + Body */}
+                <div>
+                  <h2 className="font-condensed text-2xl font-extrabold uppercase tracking-tight text-neutral-900 leading-tight">
+                    {post.title}
+                  </h2>
+                  {post.body && (
+                    <p className="mt-1 text-xs text-neutral-600 line-clamp-3 leading-relaxed whitespace-pre-wrap break-words">
+                      {post.body}
+                    </p>
+                  )}
+                </div>
+
+                {post.image_url && (
+                  <div className="rounded-2xl overflow-hidden bg-neutral-100 aspect-[16/10] w-full">
+                    <img
+                      src={post.image_url}
+                      alt={post.title}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                )}
+
+                {/* Vote + Comment Action Bar */}
+                <div className="pt-1 flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleVote(post, 1);
+                    }}
+                    className={`px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer ${
+                      post.myVote === 1
+                        ? "bg-[#4BA572] text-white"
+                        : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200/80"
+                    }`}
+                  >
+                    <ThumbsUp className="w-3.5 h-3.5" />
+                    {post.likesCount}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleVote(post, -1);
+                    }}
+                    className={`px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer ${
+                      post.myVote === -1
+                        ? "bg-[#A82337] text-white"
+                        : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200/80"
+                    }`}
+                  >
+                    <ThumbsDown className="w-3.5 h-3.5" />
+                    {post.dislikesCount}
+                  </button>
+                  <span className="ml-auto px-3 py-1.5 rounded-full bg-neutral-100 text-neutral-600 text-xs font-semibold flex items-center gap-1.5">
+                    <MessageSquare className="w-3.5 h-3.5 text-[#4A82A0]" />
+                    {post.commentsCount}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Create Discussion Post Modal */}
+      {showCreate && (
+        <div className="absolute inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="w-full max-w-md bg-white rounded-t-[28px] sm:rounded-[28px] max-h-[90%] flex flex-col overflow-hidden shadow-2xl">
+            <div className="px-5 py-4 border-b border-neutral-100 flex items-center justify-between shrink-0">
+              <h2 className="font-condensed text-2xl font-extrabold uppercase text-neutral-900">
+                {t.discussions.createTitle}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setShowCreate(false)}
+                className="p-1.5 rounded-full text-neutral-400 hover:bg-neutral-100 cursor-pointer"
+                aria-label={t.common.close}
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form
+              onSubmit={handleCreatePost}
+              className="p-5 overflow-y-auto space-y-3.5 safe-bottom"
+            >
+              <div>
+                <label className="block text-xs font-bold uppercase text-neutral-500 mb-1">
+                  {t.discussions.fieldTitle}
+                </label>
+                <input
+                  type="text"
+                  required
+                  maxLength={120}
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder={t.discussions.fieldTitlePlaceholder}
+                  className="w-full px-3.5 py-2.5 rounded-2xl bg-neutral-100 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#4A82A0]"
+                />
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-xs font-bold uppercase text-neutral-500">
+                    {t.discussions.fieldBody}
+                  </label>
+                  <span className="text-[11px] text-neutral-400">
+                    {body.length}/2000
+                  </span>
+                </div>
+                <textarea
+                  rows={4}
+                  maxLength={2000}
+                  value={body}
+                  onChange={(e) => setBody(e.target.value)}
+                  placeholder={t.discussions.fieldBodyPlaceholder}
+                  className="w-full px-3.5 py-2.5 rounded-2xl bg-neutral-100 text-[16px] sm:text-sm resize-none focus:outline-none focus:ring-2 focus:ring-[#4A82A0]"
+                />
+              </div>
+
+              {/* Optional Image */}
+              <div>
+                <label className="block text-xs font-bold uppercase text-neutral-500 mb-1.5">
+                  {t.discussions.fieldImage}
+                </label>
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handlePickImage}
+                  className="hidden"
+                />
+                {imagePreview ? (
+                  <div className="relative rounded-2xl overflow-hidden aspect-[16/10] bg-neutral-100">
+                    <img
+                      src={imagePreview}
+                      alt="Post preview"
+                      className="w-full h-full object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        URL.revokeObjectURL(imagePreview);
+                        setImagePreview(null);
+                        setImageFile(null);
+                        if (fileRef.current) fileRef.current.value = "";
+                      }}
+                      className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/70 text-white flex items-center justify-center cursor-pointer"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => fileRef.current?.click()}
+                    className="w-full py-3 rounded-2xl bg-neutral-100 border-2 border-dashed border-neutral-300 hover:border-[#4A82A0] text-neutral-500 hover:text-[#4A82A0] text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <Camera className="w-4 h-4" />
+                    {t.discussions.pickImage}
+                  </button>
+                )}
+              </div>
+
+              {createError && (
+                <p className="text-xs font-semibold text-[#A82337]">
+                  {createError}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                disabled={creating}
+                className="w-full py-3.5 rounded-2xl bg-[#4A82A0] hover:bg-[#3B6B85] disabled:opacity-60 text-white font-condensed text-xl font-bold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer"
+              >
+                {creating && <Loader2 className="w-5 h-5 animate-spin" />}
+                {t.discussions.publishBtn}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
