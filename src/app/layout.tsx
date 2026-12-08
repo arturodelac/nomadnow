@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
-    statusBarStyle: "black-translucent",
+    statusBarStyle: "default",
     title: "NomadNow",
   },
   icons: {
@@ -59,8 +59,8 @@ export default function RootLayout({
     >
       <body className="font-sans antialiased">
         <I18nProvider>
-          <div className="min-h-dvh w-full flex justify-center sm:py-4">
-            <div className="relative w-full sm:max-w-[430px] h-dvh sm:h-[min(860px,calc(100dvh-2rem))] bg-[#4A82A0] sm:rounded-[34px] sm:shadow-2xl overflow-hidden flex flex-col">
+          <div className="fixed inset-0 sm:static sm:min-h-dvh w-full flex justify-center sm:py-4">
+            <div className="relative w-full h-full sm:max-w-[430px] sm:h-[min(860px,calc(100dvh-2rem))] bg-[#4A82A0] sm:rounded-[34px] sm:shadow-2xl overflow-hidden flex flex-col">
               {children}
             </div>
           </div>
