@@ -255,10 +255,12 @@ export function ChatsScreen({
   return (
     <div className="flex-1 flex flex-col min-h-0 bg-[#4A82A0]">
       {/* CHATS Header matching mockup 1 */}
-      <header className="px-5 pt-6 pb-4 safe-top shrink-0">
-        <h1 className="font-display text-[44px] tracking-tight text-white uppercase leading-none select-none">
-          {t.chats.title}
-        </h1>
+      <header className="px-5 pb-4 safe-top shrink-0">
+        <div className="h-[44px] flex items-center">
+          <h1 className="font-display text-[40px] tracking-tight text-white uppercase leading-none select-none">
+            {t.chats.title}
+          </h1>
+        </div>
       </header>
 
       {/* Rounded White Sheet matching mockup 1 */}

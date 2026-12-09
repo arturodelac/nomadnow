@@ -463,21 +463,23 @@ export function EventsScreen({
 
   return (
     <div className="flex-1 flex flex-col min-h-0 bg-[#4A82A0]">
-      <header className="px-5 pb-4 flex items-center justify-between safe-top shrink-0">
-        <h1 className="font-display text-[42px] tracking-tight text-white uppercase leading-none select-none">
-          {t.events.title}
-        </h1>
-        <button
-          type="button"
-          onClick={() => {
-            clearCreateForm();
-            setShowCreate(true);
-          }}
-          className="px-3.5 py-2 rounded-full bg-white text-[#4A82A0] text-xs font-bold uppercase tracking-wide flex items-center gap-1 shadow-xs hover:bg-neutral-50 cursor-pointer"
-        >
-          <Plus className="w-4 h-4 stroke-[2.8]" />
-          {t.events.createBtn}
-        </button>
+      <header className="px-5 pb-4 safe-top shrink-0">
+        <div className="h-[44px] flex items-center justify-between gap-3">
+          <h1 className="font-display text-[40px] tracking-tight text-white uppercase leading-none select-none">
+            {t.events.title}
+          </h1>
+          <button
+            type="button"
+            onClick={() => {
+              clearCreateForm();
+              setShowCreate(true);
+            }}
+            className="px-3.5 py-2 rounded-full bg-white text-[#4A82A0] text-xs font-bold uppercase tracking-wide flex items-center gap-1 shadow-xs hover:bg-neutral-50 cursor-pointer shrink-0"
+          >
+            <Plus className="w-4 h-4 stroke-[2.8]" />
+            {t.events.createBtn}
+          </button>
+        </div>
       </header>
 
       <div className="flex-1 bg-white rounded-t-[28px] px-5 pt-5 pb-4 overflow-y-auto flex flex-col min-h-0">

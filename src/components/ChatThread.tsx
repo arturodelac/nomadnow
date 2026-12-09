@@ -159,7 +159,7 @@ export function ChatThread({
   return (
     <div className="flex-1 flex flex-col min-h-0 bg-[#4A82A0]">
       {/* Header */}
-      <header className="px-4 pt-4 pb-3 flex items-center gap-3 safe-top shrink-0 text-white relative">
+      <header className="px-4 pb-3 flex items-center gap-3 safe-top shrink-0 text-white relative">
         <button
           type="button"
           onClick={onBack}

@@ -162,11 +162,13 @@ export function DiscoverScreen({
   return (
     <div className="flex-1 flex flex-col min-h-0 bg-[#4A82A0] px-4 pb-4">
       {/* NOMADNOW wordmark matching mockup */}
-      <header className="pt-5 pb-3 text-center safe-top shrink-0">
-        <h1 className="font-display text-[42px] sm:text-[44px] tracking-tight leading-none select-none">
-          <span className="text-black">NOMAD</span>
-          <span className="text-white">NOW</span>
-        </h1>
+      <header className="px-1 pb-4 safe-top shrink-0">
+        <div className="h-[44px] flex items-center justify-center">
+          <h1 className="font-display text-[40px] tracking-tight leading-none select-none">
+            <span className="text-black">NOMAD</span>
+            <span className="text-white">NOW</span>
+          </h1>
+        </div>
       </header>
 
       {/* Card Stack Container */}

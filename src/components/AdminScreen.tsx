@@ -139,18 +139,20 @@ export function AdminScreen({
 
   return (
     <div className="flex-1 flex flex-col min-h-0 bg-[#4A82A0]">
-      <header className="px-5 pt-5 pb-3.5 flex items-center justify-between safe-top shrink-0">
-        <h1 className="font-display text-4xl tracking-tight text-white uppercase leading-none">
-          {t.admin.title}
-        </h1>
-        <button
-          type="button"
-          onClick={loadResidents}
-          className="p-2 rounded-full bg-white/15 text-white hover:bg-white/25 cursor-pointer"
-          aria-label={t.common.refresh}
-        >
-          <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
-        </button>
+      <header className="px-5 pb-4 safe-top shrink-0">
+        <div className="h-[44px] flex items-center justify-between gap-3">
+          <h1 className="font-display text-[40px] tracking-tight text-white uppercase leading-none select-none">
+            {t.admin.title}
+          </h1>
+          <button
+            type="button"
+            onClick={loadResidents}
+            className="p-2 rounded-full bg-white/15 text-white hover:bg-white/25 cursor-pointer"
+            aria-label={t.common.refresh}
+          >
+            <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
+          </button>
+        </div>
       </header>
 
       <div className="flex-1 bg-white rounded-t-[28px] px-5 pt-5 pb-4 overflow-y-auto flex flex-col min-h-0">
