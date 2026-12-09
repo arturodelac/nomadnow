@@ -38,7 +38,9 @@ export function ChatsScreen({
 }: ChatsScreenProps) {
   const { t, locale } = useI18n();
   const [conversations, setConversations] = useState<ConversationWithPeer[]>([]);
-  const [eventChats, setEventChats] = useState<EventWithDetails[]>([]);
+  const [eventChats, setEventChats] = useState<
+    (EventWithDetails & { unreadCount: number })[]
+  >([]);
   const [neighbors, setNeighbors] = useState<Profile[]>([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
@@ -53,6 +55,7 @@ export function ChatsScreen({
       { data: unreadData },
       { data: eventRows },
       { data: participantRows },
+      { data: eventMsgRows },
     ] = await Promise.all([
       supabase
         .from("conversations")
@@ -73,6 +76,10 @@ export function ChatsScreen({
         .select("*")
         .order("last_message_at", { ascending: false, nullsFirst: false }),
       supabase.from("event_participants").select("*"),
+      supabase
+        .from("event_messages")
+        .select("event_id, sender_id, created_at")
+        .neq("sender_id", currentUserId),
     ]);
 
     const allApproved = (neighborData as Profile[]) ?? [];
@@ -109,8 +116,17 @@ export function ChatsScreen({
       partsByEvent.set(row.event_id, list);
     });
 
-    const myEvents: EventWithDetails[] = [];
-    let unreadEventChats = 0;
+    const eventMsgsByEvent = new Map<string, string[]>();
+    (
+      (eventMsgRows as { event_id: string; created_at: string }[]) ?? []
+    ).forEach((m) => {
+      const list = eventMsgsByEvent.get(m.event_id) ?? [];
+      list.push(m.created_at);
+      eventMsgsByEvent.set(m.event_id, list);
+    });
+
+    const myEvents: (EventWithDetails & { unreadCount: number })[] = [];
+    let unreadEventMsgs = 0;
 
     ((eventRows as EventRow[]) ?? []).forEach((ev) => {
       const rows = partsByEvent.get(ev.id) ?? [];
@@ -123,13 +139,11 @@ export function ChatsScreen({
         if (prof) participants.push(prof);
       });
 
-      if (
-        ev.last_message_at &&
-        new Date(ev.last_message_at).getTime() >
-          new Date(myRow.last_read_at).getTime()
-      ) {
-        unreadEventChats += 1;
-      }
+      const lastReadMs = new Date(myRow.last_read_at).getTime();
+      const evUnread = (eventMsgsByEvent.get(ev.id) ?? []).filter(
+        (ts) => new Date(ts).getTime() > lastReadMs
+      ).length;
+      unreadEventMsgs += evUnread;
 
       myEvents.push({
         ...ev,
@@ -138,6 +152,7 @@ export function ChatsScreen({
         isAttending: true,
         notificationsMuted: myRow.notifications_muted,
         lastReadAt: myRow.last_read_at,
+        unreadCount: evUnread,
       });
     });
 
@@ -154,7 +169,7 @@ export function ChatsScreen({
       (sum, c) => sum + c.unreadCount,
       0
     );
-    onUnreadCountChange(totalDmUnread + unreadEventChats);
+    onUnreadCountChange(totalDmUnread + unreadEventMsgs);
     setLoading(false);
   }, [currentUserId, onUnreadCountChange]);
 
@@ -182,6 +197,11 @@ export function ChatsScreen({
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "event_participants" },
+        () => loadData()
+      )
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "event_messages" },
         () => loadData()
       )
       .subscribe();
@@ -273,7 +293,7 @@ export function ChatsScreen({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t.chats.searchPlaceholder}
-            className="w-full pl-11 pr-10 py-3.5 rounded-full bg-[#D4D4D4] text-neutral-900 placeholder:text-neutral-600/80 text-sm focus:outline-none focus:ring-2 focus:ring-[#4A82A0]"
+            className="w-full pl-11 pr-10 py-3.5 rounded-full bg-[#D4D4D4] text-neutral-900 placeholder:text-neutral-600/80 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#4A82A0]"
           />
           {query && (
             <button
@@ -307,20 +327,14 @@ export function ChatsScreen({
             {t.chats.noResults}
           </div>
         ) : (
-          <div className="space-y-5">
+          <div className="space-y-5 font-lato">
             {/* Joined Event Group Chats */}
             {filteredEvents.length > 0 && (
-              <div className="space-y-1">
+              <div className="space-y-0.5">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 mb-2">
                   {t.chats.sectionEvents}
                 </p>
                 {filteredEvents.map((ev) => {
-                  const hasUnread = Boolean(
-                    ev.last_message_at &&
-                      ev.lastReadAt &&
-                      new Date(ev.last_message_at).getTime() >
-                        new Date(ev.lastReadAt).getTime()
-                  );
                   const preview = ev.last_message_preview
                     ? ev.last_message_sender_name
                       ? `${ev.last_message_sender_name}: ${ev.last_message_preview}`
@@ -332,55 +346,54 @@ export function ChatsScreen({
                       key={ev.id}
                       type="button"
                       onClick={() => onOpenEventChat(ev)}
-                      className="w-full py-2.5 px-1.5 rounded-2xl hover:bg-neutral-50 active:bg-neutral-100 flex items-center gap-3.5 text-left transition-colors cursor-pointer"
+                      className="w-full py-3 px-1.5 rounded-2xl hover:bg-neutral-50 active:bg-neutral-100 flex items-center gap-3.5 text-left transition-colors cursor-pointer"
                     >
                       {ev.image_url ? (
                         <img
                           src={ev.image_url}
                           alt={ev.title}
-                          className="w-12 h-12 rounded-2xl object-cover shrink-0 bg-neutral-100"
+                          className="w-[52px] h-[52px] rounded-full object-cover shrink-0 bg-neutral-100"
                         />
                       ) : (
-                        <div className="w-12 h-12 rounded-2xl bg-[#4A82A0]/15 text-[#4A82A0] flex items-center justify-center shrink-0">
+                        <div className="w-[52px] h-[52px] rounded-full bg-[#4A82A0]/15 text-[#4A82A0] flex items-center justify-center shrink-0">
                           <Calendar className="w-5 h-5" />
                         </div>
                       )}
 
-                      <div className="flex-1 min-w-0">
+                      <div className="flex-1 min-w-0 space-y-1">
+                        {/* Top row: Name + unread badge aligned */}
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-1.5 min-w-0">
-                            <span className="font-condensed text-[21px] font-extrabold uppercase tracking-tight text-black leading-tight truncate">
+                            <span className="text-[17px] font-black text-[#222222] leading-tight truncate">
                               {ev.title}
                             </span>
                             <span className="px-1.5 py-0.5 rounded bg-[#4A82A0]/12 text-[#4A82A0] text-[10px] font-bold uppercase shrink-0">
                               {t.chats.eventBadge}
                             </span>
                           </div>
-                          <span className="text-[11px] text-neutral-400 shrink-0">
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            {ev.notificationsMuted && (
+                              <BellOff className="w-3.5 h-3.5 text-neutral-400" />
+                            )}
+                            {ev.unreadCount > 0 && (
+                              <span className="min-w-[22px] h-[22px] px-1.5 rounded-full bg-[#F26B3A] text-white text-[11px] font-bold flex items-center justify-center">
+                                {ev.unreadCount > 99 ? "99+" : ev.unreadCount}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Bottom row: Last message + time aligned */}
+                        <div className="flex items-center justify-between gap-3">
+                          <p className="text-[14px] font-normal text-neutral-400 truncate leading-snug">
+                            {preview}
+                          </p>
+                          <span className="text-[13px] font-normal text-neutral-400 shrink-0 tabular-nums">
                             {formatShortTime(
                               ev.last_message_at ?? ev.created_at,
                               locale
                             )}
                           </span>
-                        </div>
-                        <div className="flex items-center justify-between gap-2 mt-0.5">
-                          <p
-                            className={`text-xs truncate ${
-                              hasUnread
-                                ? "text-neutral-900 font-semibold"
-                                : "text-neutral-500"
-                            }`}
-                          >
-                            {preview}
-                          </p>
-                          <div className="flex items-center gap-1.5 shrink-0">
-                            {ev.notificationsMuted && (
-                              <BellOff className="w-3.5 h-3.5 text-neutral-400" />
-                            )}
-                            {hasUnread && (
-                              <span className="w-2.5 h-2.5 rounded-full bg-[#4A82A0]" />
-                            )}
-                          </div>
                         </div>
                       </div>
                     </button>
@@ -391,7 +404,7 @@ export function ChatsScreen({
 
             {/* Existing 1-on-1 Chats */}
             {filteredChats.length > 0 && (
-              <div className="space-y-1">
+              <div className="space-y-0.5">
                 {(trimmed || filteredEvents.length > 0) && (
                   <p className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 mb-2">
                     {t.chats.sectionChats}
@@ -409,38 +422,36 @@ export function ChatsScreen({
                       key={c.id}
                       type="button"
                       onClick={() => onOpenChat(c.id, c.peer)}
-                      className="w-full py-2.5 px-1.5 rounded-2xl hover:bg-neutral-50 active:bg-neutral-100 flex items-center gap-3.5 text-left transition-colors cursor-pointer"
+                      className="w-full py-3 px-1.5 rounded-2xl hover:bg-neutral-50 active:bg-neutral-100 flex items-center gap-3.5 text-left transition-colors cursor-pointer"
                     >
                       <Avatar
                         avatarUrl={c.peer.avatar_url}
                         displayName={c.peer.display_name}
                         username={c.peer.username}
                         size="md"
+                        className="!w-[52px] !h-[52px]"
                       />
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-baseline justify-between gap-2">
-                          <span className="font-condensed text-[22px] font-extrabold uppercase tracking-tight text-black leading-tight truncate">
+                      <div className="flex-1 min-w-0 space-y-1">
+                        {/* Top row: Thicker Lato name + circular unread badge aligned */}
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[17px] font-black text-[#222222] leading-tight truncate">
                             {c.peer.display_name}
                           </span>
-                          <span className="text-[11px] text-neutral-400 shrink-0">
-                            {formatShortTime(c.last_message_at, locale)}
-                          </span>
-                        </div>
-                        <div className="flex items-center justify-between gap-2 mt-0.5">
-                          <p
-                            className={`text-xs truncate ${
-                              c.unreadCount > 0
-                                ? "text-neutral-900 font-semibold"
-                                : "text-neutral-500"
-                            }`}
-                          >
-                            {preview}
-                          </p>
                           {c.unreadCount > 0 && (
-                            <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-[#4A82A0] text-white text-[10px] font-bold flex items-center justify-center shrink-0">
-                              {c.unreadCount}
+                            <span className="min-w-[22px] h-[22px] px-1.5 rounded-full bg-[#F26B3A] text-white text-[11px] font-bold flex items-center justify-center shrink-0">
+                              {c.unreadCount > 99 ? "99+" : c.unreadCount}
                             </span>
                           )}
+                        </div>
+
+                        {/* Bottom row: Last message + time aligned */}
+                        <div className="flex items-center justify-between gap-3">
+                          <p className="text-[14px] font-normal text-neutral-400 truncate leading-snug">
+                            {preview}
+                          </p>
+                          <span className="text-[13px] font-normal text-neutral-400 shrink-0 tabular-nums">
+                            {formatShortTime(c.last_message_at, locale)}
+                          </span>
                         </div>
                       </div>
                     </button>
@@ -451,7 +462,7 @@ export function ChatsScreen({
 
             {/* Direct-DM neighbor results from @username search */}
             {matchingNeighbors.length > 0 && (
-              <div className="space-y-1">
+              <div className="space-y-0.5">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 mb-2">
                   {t.chats.sectionNeighbors}
                 </p>
@@ -461,19 +472,20 @@ export function ChatsScreen({
                     type="button"
                     disabled={openingId === neighbor.id}
                     onClick={() => handleStartDm(neighbor)}
-                    className="w-full py-2.5 px-2 rounded-2xl hover:bg-neutral-50 active:bg-neutral-100 flex items-center gap-3.5 text-left transition-colors cursor-pointer"
+                    className="w-full py-3 px-1.5 rounded-2xl hover:bg-neutral-50 active:bg-neutral-100 flex items-center gap-3.5 text-left transition-colors cursor-pointer"
                   >
                     <Avatar
                       avatarUrl={neighbor.avatar_url}
                       displayName={neighbor.display_name}
                       username={neighbor.username}
                       size="md"
+                      className="!w-[52px] !h-[52px]"
                     />
-                    <div className="flex-1 min-w-0">
-                      <p className="font-condensed text-[21px] font-extrabold uppercase tracking-tight text-black leading-tight truncate">
+                    <div className="flex-1 min-w-0 space-y-0.5">
+                      <p className="text-[17px] font-black text-[#222222] leading-tight truncate">
                         {neighbor.display_name}
                       </p>
-                      <p className="text-xs text-neutral-500 truncate">
+                      <p className="text-[13px] text-neutral-400 truncate">
                         @{neighbor.username}
                         {neighbor.bio ? ` · ${neighbor.bio}` : ""}
                       </p>

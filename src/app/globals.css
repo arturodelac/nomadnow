@@ -9,6 +9,7 @@
   --color-nomad-green-dark: #3d8c5f;
   --color-nomad-pill: #d4d4d4;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-lato: var(--font-lato), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-archivo-black), Impact, sans-serif;
   --font-condensed: var(--font-barlow-condensed), ui-sans-serif, sans-serif;
 }
@@ -61,6 +62,10 @@ body {
 
 .font-condensed {
   font-family: var(--font-barlow-condensed), ui-sans-serif, sans-serif;
+}
+
+.font-lato {
+  font-family: var(--font-lato), ui-sans-serif, system-ui, sans-serif;
 }
 
 .safe-bottom {

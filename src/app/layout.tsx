@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo_Black, Barlow_Condensed, Inter } from "next/font/google";
+import { Archivo_Black, Barlow_Condensed, Inter, Lato } from "next/font/google";
 import { MobileViewportShell } from "@/components/MobileViewportShell";
 import { I18nProvider } from "@/i18n/I18nProvider";
 import "./globals.css";
@@ -7,6 +7,13 @@ import "./globals.css";
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
+  display: "swap",
+});
+
+const lato = Lato({
+  weight: ["400", "700", "900"],
+  subsets: ["latin"],
+  variable: "--font-lato",
   display: "swap",
 });
 
@@ -56,7 +63,7 @@ export default function RootLayout({
   return (
     <html
       lang="es"
-      className={`${inter.variable} ${archivoBlack.variable} ${barlowCondensed.variable}`}
+      className={`${inter.variable} ${lato.variable} ${archivoBlack.variable} ${barlowCondensed.variable}`}
     >
       <body className="font-sans antialiased">
         <div className="hidden ios-status-bar-cap" aria-hidden="true" />
