@@ -73,8 +73,8 @@ export function PushNotificationCard({
   if (variant === "banner") {
     if (dismissed || state !== "unsubscribed") return null;
     return (
-      <div className="mb-4 p-3 rounded-2xl bg-[#4A82A0]/10 border border-[#4A82A0]/20 flex items-center gap-2.5 shrink-0">
-        <Bell className="w-4 h-4 text-[#4A82A0] shrink-0" />
+      <div className="mb-4 p-3 rounded-2xl bg-[#435A66]/10 border border-[#435A66]/20 flex items-center gap-2.5 shrink-0">
+        <Bell className="w-4 h-4 text-[#435A66] shrink-0" />
         <p className="text-xs text-neutral-700 flex-1 leading-snug">
           {t.notifications.chatsPrompt}
         </p>
@@ -82,7 +82,7 @@ export function PushNotificationCard({
           type="button"
           disabled={busy}
           onClick={handleEnable}
-          className="px-3 py-1.5 rounded-full bg-[#4A82A0] text-white text-[11px] font-bold shrink-0 cursor-pointer"
+          className="px-3 py-1.5 rounded-full bg-[#435A66] text-white text-[11px] font-bold shrink-0 cursor-pointer"
         >
           {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : t.notifications.enableBtn.split(" ")[0]}
         </button>
@@ -141,7 +141,7 @@ export function PushNotificationCard({
     <div className="p-4 rounded-2xl bg-neutral-50 border border-neutral-100 space-y-2.5">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Bell className="w-4 h-4 text-[#4A82A0]" />
+          <Bell className="w-4 h-4 text-[#435A66]" />
           <p className="text-sm font-bold text-neutral-900">
             {t.notifications.title}
           </p>
@@ -174,7 +174,7 @@ export function PushNotificationCard({
           type="button"
           disabled={busy}
           onClick={handleEnable}
-          className="w-full py-2.5 rounded-xl bg-[#4A82A0] hover:bg-[#3B6B85] text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
+          className="w-full py-2.5 rounded-xl bg-[#435A66] hover:bg-[#354852] text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
         >
           {busy ? (
             <Loader2 className="w-3.5 h-3.5 animate-spin" />

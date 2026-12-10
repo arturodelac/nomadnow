@@ -89,7 +89,7 @@ export function MobileViewportShell({
       ref={shellRef}
       className="fixed top-0 left-0 right-0 h-full sm:static sm:min-h-dvh w-full flex justify-center sm:py-4"
     >
-      <div className="relative w-full h-full sm:max-w-[430px] sm:h-[min(860px,calc(100dvh-2rem))] bg-[#4A82A0] sm:rounded-[34px] sm:shadow-2xl overflow-hidden flex flex-col">
+      <div className="relative w-full h-full sm:max-w-[430px] sm:h-[min(860px,calc(100dvh-2rem))] bg-[#435A66] sm:rounded-[34px] sm:shadow-2xl overflow-hidden flex flex-col">
         {children}
       </div>
     </div>

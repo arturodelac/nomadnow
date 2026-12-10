@@ -410,7 +410,7 @@ export function DiscussionScreen({ currentUser }: DiscussionScreenProps) {
       selectedPost.author_id === currentUser.id || currentUser.role === "admin";
 
     return (
-      <div className="flex-1 flex flex-col min-h-0 bg-[#4A82A0]">
+      <div className="flex-1 flex flex-col min-h-0 bg-[#435A66]">
         <header className="px-4 pb-3 flex items-center gap-3 safe-top shrink-0 text-white">
           <button
             type="button"
@@ -513,7 +513,7 @@ export function DiscussionScreen({ currentUser }: DiscussionScreenProps) {
             <div className="pt-3 border-t border-neutral-100 space-y-3">
               {loadingComments ? (
                 <div className="py-6 flex justify-center">
-                  <Loader2 className="w-5 h-5 animate-spin text-[#4A82A0]" />
+                  <Loader2 className="w-5 h-5 animate-spin text-[#435A66]" />
                 </div>
               ) : comments.length === 0 ? (
                 <p className="text-center text-xs text-neutral-400 py-6">
@@ -577,13 +577,13 @@ export function DiscussionScreen({ currentUser }: DiscussionScreenProps) {
               onChange={(e) => setCommentDraft(e.target.value)}
               placeholder={t.discussions.commentPlaceholder}
               maxLength={1000}
-              className="flex-1 px-4 py-2.5 rounded-full bg-neutral-100 text-[16px] sm:text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#4A82A0]"
+              className="flex-1 px-4 py-2.5 rounded-full bg-neutral-100 text-[16px] sm:text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#435A66]"
             />
             <button
               type="submit"
               disabled={!commentDraft.trim() || sendingComment}
               aria-label={t.discussions.postComment}
-              className="w-10 h-10 rounded-full bg-[#4A82A0] hover:bg-[#3B6B85] disabled:opacity-40 text-white flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+              className="w-10 h-10 rounded-full bg-[#435A66] hover:bg-[#354852] disabled:opacity-40 text-white flex items-center justify-center shrink-0 transition-colors cursor-pointer"
             >
               <Send className="w-4 h-4" />
             </button>
@@ -595,7 +595,7 @@ export function DiscussionScreen({ currentUser }: DiscussionScreenProps) {
 
   // Main Discussions Feed
   return (
-    <div className="flex-1 flex flex-col min-h-0 bg-[#4A82A0]">
+    <div className="flex-1 flex flex-col min-h-0 bg-[#435A66]">
       <header className="px-5 pb-4 safe-top shrink-0">
         <div className="h-[44px] flex items-center justify-between gap-3">
           <h1 className="font-display text-[32px] sm:text-[38px] tracking-tight text-white uppercase leading-none select-none truncate">
@@ -607,7 +607,7 @@ export function DiscussionScreen({ currentUser }: DiscussionScreenProps) {
               clearCreateForm();
               setShowCreate(true);
             }}
-            className="px-3.5 py-2 rounded-full bg-white text-[#4A82A0] text-xs font-bold uppercase tracking-wide flex items-center gap-1 shadow-xs hover:bg-neutral-50 cursor-pointer shrink-0"
+            className="px-3.5 py-2 rounded-full bg-white text-[#435A66] text-xs font-bold uppercase tracking-wide flex items-center gap-1 shadow-xs hover:bg-neutral-50 cursor-pointer shrink-0"
           >
             <Plus className="w-4 h-4 stroke-[2.8]" />
             {t.discussions.newPostBtn}
@@ -618,11 +618,11 @@ export function DiscussionScreen({ currentUser }: DiscussionScreenProps) {
       <div className="flex-1 bg-white rounded-t-[28px] px-5 pt-5 pb-4 overflow-y-auto flex flex-col min-h-0">
         {loading ? (
           <div className="flex-1 flex items-center justify-center">
-            <Loader2 className="w-6 h-6 animate-spin text-[#4A82A0]" />
+            <Loader2 className="w-6 h-6 animate-spin text-[#435A66]" />
           </div>
         ) : posts.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center text-center px-6">
-            <div className="w-14 h-14 rounded-full bg-[#4A82A0]/12 text-[#4A82A0] flex items-center justify-center mb-3">
+            <div className="w-14 h-14 rounded-full bg-[#435A66]/12 text-[#435A66] flex items-center justify-center mb-3">
               <MessageSquare className="w-7 h-7" />
             </div>
             <p className="font-condensed text-2xl font-extrabold uppercase text-neutral-800">
@@ -645,7 +645,7 @@ export function DiscussionScreen({ currentUser }: DiscussionScreenProps) {
                     setSelectedPostId(post.id);
                   }
                 }}
-                className="rounded-3xl border border-neutral-200/80 bg-white shadow-xs p-4 space-y-3 hover:border-[#4A82A0]/50 transition-colors cursor-pointer"
+                className="rounded-3xl border border-neutral-200/80 bg-white shadow-xs p-4 space-y-3 hover:border-[#435A66]/50 transition-colors cursor-pointer"
               >
                 {/* Author Header */}
                 <div className="flex items-center gap-2.5">
@@ -724,7 +724,7 @@ export function DiscussionScreen({ currentUser }: DiscussionScreenProps) {
                     {post.dislikesCount}
                   </button>
                   <span className="ml-auto px-3 py-1.5 rounded-full bg-neutral-100 text-neutral-600 text-xs font-semibold flex items-center gap-1.5">
-                    <MessageSquare className="w-3.5 h-3.5 text-[#4A82A0]" />
+                    <MessageSquare className="w-3.5 h-3.5 text-[#435A66]" />
                     {post.commentsCount}
                   </span>
                 </div>
@@ -767,7 +767,7 @@ export function DiscussionScreen({ currentUser }: DiscussionScreenProps) {
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder={t.discussions.fieldTitlePlaceholder}
-                  className="w-full px-3.5 py-2.5 rounded-2xl bg-neutral-100 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#4A82A0]"
+                  className="w-full px-3.5 py-2.5 rounded-2xl bg-neutral-100 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#435A66]"
                 />
               </div>
 
@@ -786,7 +786,7 @@ export function DiscussionScreen({ currentUser }: DiscussionScreenProps) {
                   value={body}
                   onChange={(e) => setBody(e.target.value)}
                   placeholder={t.discussions.fieldBodyPlaceholder}
-                  className="w-full px-3.5 py-2.5 rounded-2xl bg-neutral-100 text-[16px] sm:text-sm resize-none focus:outline-none focus:ring-2 focus:ring-[#4A82A0]"
+                  className="w-full px-3.5 py-2.5 rounded-2xl bg-neutral-100 text-[16px] sm:text-sm resize-none focus:outline-none focus:ring-2 focus:ring-[#435A66]"
                 />
               </div>
 
@@ -825,7 +825,7 @@ export function DiscussionScreen({ currentUser }: DiscussionScreenProps) {
                   <button
                     type="button"
                     onClick={() => fileRef.current?.click()}
-                    className="w-full py-3 rounded-2xl bg-neutral-100 border-2 border-dashed border-neutral-300 hover:border-[#4A82A0] text-neutral-500 hover:text-[#4A82A0] text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full py-3 rounded-2xl bg-neutral-100 border-2 border-dashed border-neutral-300 hover:border-[#435A66] text-neutral-500 hover:text-[#435A66] text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <Camera className="w-4 h-4" />
                     {t.discussions.pickImage}
@@ -842,7 +842,7 @@ export function DiscussionScreen({ currentUser }: DiscussionScreenProps) {
               <button
                 type="submit"
                 disabled={creating}
-                className="w-full py-3.5 rounded-2xl bg-[#4A82A0] hover:bg-[#3B6B85] disabled:opacity-60 text-white font-condensed text-xl font-bold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-3.5 rounded-2xl bg-[#435A66] hover:bg-[#354852] disabled:opacity-60 text-white font-condensed text-xl font-bold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer"
               >
                 {creating && <Loader2 className="w-5 h-5 animate-spin" />}
                 {t.discussions.publishBtn}

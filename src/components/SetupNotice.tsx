@@ -8,17 +8,17 @@ export function SetupNotice() {
   const { t } = useI18n();
 
   return (
-    <div className="flex-1 flex flex-col bg-[#4A82A0] text-white">
+    <div className="flex-1 flex flex-col bg-[#435A66] text-white">
       <header className="px-5 pt-6 pb-4 flex items-center justify-between safe-top">
         <h1 className="font-display text-3xl tracking-tight">
-          <span className="text-black">NOMAD</span>
-          <span className="text-white">NOW</span>
+          <span className="text-white">NOMAD</span>
+            <span className="text-[#997F46]">NOW</span>
         </h1>
         <LanguageToggle variant="dark" />
       </header>
 
       <div className="flex-1 bg-white text-neutral-800 rounded-t-[28px] p-6 overflow-y-auto">
-        <div className="w-12 h-12 rounded-2xl bg-[#4A82A0]/15 text-[#4A82A0] flex items-center justify-center mb-4">
+        <div className="w-12 h-12 rounded-2xl bg-[#435A66]/15 text-[#435A66] flex items-center justify-center mb-4">
           <Database className="w-6 h-6" />
         </div>
         <h2 className="font-condensed text-3xl font-extrabold uppercase tracking-tight text-neutral-900">

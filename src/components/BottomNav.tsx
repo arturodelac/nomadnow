@@ -81,7 +81,7 @@ export function BottomNav({
                 compact ? "px-1" : "px-2"
               } py-1.5 rounded-2xl transition-all cursor-pointer min-w-0 ${
                 active
-                  ? "text-[#4A82A0]"
+                  ? "text-[#435A66]"
                   : "text-neutral-400 hover:text-neutral-600"
               }`}
             >
@@ -103,7 +103,7 @@ export function BottomNav({
                 className={`${
                   compact ? "text-[10px]" : "text-[11px]"
                 } font-semibold tracking-tight truncate ${
-                  active ? "text-[#4A82A0]" : "text-neutral-400"
+                  active ? "text-[#435A66]" : "text-neutral-400"
                 }`}
               >
                 {item.label}

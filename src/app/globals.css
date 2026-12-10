@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-nomad-blue: #4a82a0;
-  --color-nomad-blue-dark: #3b6b85;
+  --color-nomad-blue: #435a66;
+  --color-nomad-blue-dark: #354852;
+  --color-nomad-gold: #997f46;
   --color-nomad-red: #a82337;
   --color-nomad-red-dark: #8e1c2e;
   --color-nomad-green: #4ba572;
@@ -15,7 +16,7 @@
 }
 
 :root {
-  --nomad-blue: #4a82a0;
+  --nomad-blue: #435a66;
   --nomad-red: #a82337;
   --nomad-green: #4ba572;
 }
@@ -38,8 +39,8 @@ body {
     background-color: #ffffff;
     background-image: linear-gradient(
       to bottom,
-      #4a82a0 0%,
-      #4a82a0 45%,
+      #435a66 0%,
+      #435a66 45%,
       #ffffff 45%,
       #ffffff 100%
     );
@@ -92,7 +93,7 @@ body {
     left: 0;
     right: 0;
     height: env(safe-area-inset-top, 0px);
-    background-color: #4a82a0;
+    background-color: #435a66;
     z-index: 60;
     pointer-events: none;
   }

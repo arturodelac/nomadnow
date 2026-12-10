@@ -85,11 +85,11 @@ export function PendingScreen({
   const isRejected = profile.status === "rejected";
 
   return (
-    <div className="flex-1 flex flex-col bg-[#4A82A0] min-h-0">
+    <div className="flex-1 flex flex-col bg-[#435A66] min-h-0">
       <header className="px-5 pt-6 pb-4 flex items-center justify-between safe-top shrink-0">
         <h1 className="font-display text-3xl tracking-tight leading-none">
-          <span className="text-black">NOMAD</span>
-          <span className="text-white">NOW</span>
+          <span className="text-white">NOMAD</span>
+            <span className="text-[#997F46]">NOW</span>
         </h1>
         <LanguageToggle variant="dark" />
       </header>
@@ -109,7 +109,7 @@ export function PendingScreen({
               </p>
               <p className="text-xs text-neutral-500">@{profile.username}</p>
               {aptNumber && (
-                <span className="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-[#4A82A0]/12 text-[#4A82A0] text-[11px] font-bold">
+                <span className="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-[#435A66]/12 text-[#435A66] text-[11px] font-bold">
                   {t.pending.unitLabel}: {aptNumber}
                 </span>
               )}
@@ -120,7 +120,7 @@ export function PendingScreen({
             className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-4 ${
               isRejected
                 ? "bg-[#A82337]/12 text-[#A82337]"
-                : "bg-[#4A82A0]/15 text-[#4A82A0]"
+                : "bg-[#435A66]/15 text-[#435A66]"
             }`}
           >
             {isRejected ? (
@@ -187,7 +187,7 @@ export function PendingScreen({
                 <button
                   type="submit"
                   disabled={saving}
-                  className="flex-1 py-2.5 rounded-xl bg-[#4A82A0] text-white text-sm font-semibold cursor-pointer"
+                  className="flex-1 py-2.5 rounded-xl bg-[#435A66] text-white text-sm font-semibold cursor-pointer"
                 >
                   {saving ? t.common.saving : t.pending.saveDetails}
                 </button>
@@ -209,7 +209,7 @@ export function PendingScreen({
                 type="button"
                 onClick={handleCheck}
                 disabled={checking}
-                className="w-full py-3.5 rounded-2xl bg-[#4A82A0] hover:bg-[#3B6B85] text-white font-condensed text-lg font-bold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-3.5 rounded-2xl bg-[#435A66] hover:bg-[#354852] text-white font-condensed text-lg font-bold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer"
               >
                 <RefreshCw
                   className={`w-4 h-4 ${checking ? "animate-spin" : ""}`}

@@ -353,10 +353,10 @@ export function NomadApp() {
 
   if (initializing) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center bg-[#4A82A0] text-white gap-4">
+      <div className="flex-1 flex flex-col items-center justify-center bg-[#435A66] text-white gap-4">
         <h1 className="font-display text-4xl tracking-tight">
-          <span className="text-black">NOMAD</span>
-          <span className="text-white">NOW</span>
+          <span className="text-white">NOMAD</span>
+            <span className="text-[#997F46]">NOW</span>
         </h1>
         <Loader2 className="w-6 h-6 animate-spin text-white/85" />
       </div>
@@ -365,11 +365,11 @@ export function NomadApp() {
 
   if (sessionUserId && loadError) {
     return (
-      <div className="flex-1 flex flex-col bg-[#4A82A0] text-white">
+      <div className="flex-1 flex flex-col bg-[#435A66] text-white">
         <header className="px-5 pt-6 pb-4 safe-top">
           <h1 className="font-display text-3xl tracking-tight">
-            <span className="text-black">NOMAD</span>
-            <span className="text-white">NOW</span>
+            <span className="text-white">NOMAD</span>
+            <span className="text-[#997F46]">NOW</span>
           </h1>
         </header>
         <div className="flex-1 bg-white text-neutral-800 rounded-t-[28px] p-6 space-y-4">
@@ -383,7 +383,7 @@ export function NomadApp() {
             <button
               type="button"
               onClick={() => void loadSessionAndProfile({ force: true })}
-              className="flex-1 py-3 rounded-2xl bg-[#4A82A0] text-white text-sm font-bold cursor-pointer"
+              className="flex-1 py-3 rounded-2xl bg-[#435A66] text-white text-sm font-bold cursor-pointer"
             >
               Retry
             </button>
@@ -458,7 +458,7 @@ export function NomadApp() {
   }
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 bg-[#4A82A0]">
+    <div className="flex-1 flex flex-col min-h-0 bg-[#435A66]">
       {activeTab === "discover" && (
         <DiscoverScreen
           currentUser={profile}

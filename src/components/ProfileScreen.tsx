@@ -132,7 +132,7 @@ export function ProfileScreen({
   };
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 bg-[#4A82A0]">
+    <div className="flex-1 flex flex-col min-h-0 bg-[#435A66]">
       <header className="px-5 pb-4 safe-top shrink-0">
         <div className="h-[44px] flex items-center justify-between gap-3">
           <h1 className="font-display text-[40px] tracking-tight text-white uppercase leading-none select-none">
@@ -222,7 +222,7 @@ export function ProfileScreen({
               maxLength={50}
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
-              className="w-full px-4 py-3 rounded-2xl bg-neutral-100 text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-[#4A82A0]"
+              className="w-full px-4 py-3 rounded-2xl bg-neutral-100 text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-[#435A66]"
             />
           </div>
 
@@ -241,7 +241,7 @@ export function ProfileScreen({
               value={bio}
               onChange={(e) => setBio(e.target.value)}
               placeholder={t.profile.bioPlaceholder}
-              className="w-full px-4 py-3 rounded-2xl bg-neutral-100 text-sm text-neutral-900 placeholder:text-neutral-400 resize-none focus:outline-none focus:ring-2 focus:ring-[#4A82A0]"
+              className="w-full px-4 py-3 rounded-2xl bg-neutral-100 text-sm text-neutral-900 placeholder:text-neutral-400 resize-none focus:outline-none focus:ring-2 focus:ring-[#435A66]"
             />
           </div>
 
@@ -252,7 +252,7 @@ export function ProfileScreen({
           <button
             type="submit"
             disabled={saving}
-            className="w-full py-3 rounded-2xl bg-[#4A82A0] hover:bg-[#3B6B85] text-white font-condensed text-lg font-bold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full py-3 rounded-2xl bg-[#435A66] hover:bg-[#354852] text-white font-condensed text-lg font-bold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer"
           >
             {saving ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -278,7 +278,7 @@ export function ProfileScreen({
             type="button"
             disabled={resetting}
             onClick={handleResetSkipped}
-            className="w-full py-2.5 rounded-xl bg-white border border-neutral-200 hover:border-[#4A82A0] text-neutral-800 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full py-2.5 rounded-xl bg-white border border-neutral-200 hover:border-[#435A66] text-neutral-800 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
           >
             <RotateCcw
               className={`w-3.5 h-3.5 ${resetting ? "animate-spin" : ""}`}
@@ -293,8 +293,8 @@ export function ProfileScreen({
         </div>
 
         {/* PWA Install Tip */}
-        <div className="p-4 rounded-2xl bg-[#4A82A0]/8 border border-[#4A82A0]/15 flex items-start gap-3">
-          <Smartphone className="w-5 h-5 text-[#4A82A0] shrink-0 mt-0.5" />
+        <div className="p-4 rounded-2xl bg-[#435A66]/8 border border-[#435A66]/15 flex items-start gap-3">
+          <Smartphone className="w-5 h-5 text-[#435A66] shrink-0 mt-0.5" />
           <div>
             <p className="text-xs font-bold text-neutral-900">
               {t.profile.installTitle}

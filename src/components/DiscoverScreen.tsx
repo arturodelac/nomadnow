@@ -160,13 +160,13 @@ export function DiscoverScreen({
         : `translateX(${dragX}px) rotate(${dragX * 0.04}deg)`;
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 bg-[#4A82A0] px-4 pb-4">
+    <div className="flex-1 flex flex-col min-h-0 bg-[#435A66] px-4 pb-4">
       {/* NOMADNOW wordmark matching mockup */}
       <header className="px-1 pb-4 safe-top shrink-0">
         <div className="h-[44px] flex items-center justify-center">
           <h1 className="font-display text-[40px] tracking-tight leading-none select-none">
-            <span className="text-black">NOMAD</span>
-            <span className="text-white">NOW</span>
+            <span className="text-white">NOMAD</span>
+            <span className="text-[#997F46]">NOW</span>
           </h1>
         </div>
       </header>
@@ -180,7 +180,7 @@ export function DiscoverScreen({
           </div>
         ) : !currentCard ? (
           <div className="w-full h-full max-h-[560px] rounded-[28px] bg-white p-7 flex flex-col items-center justify-center text-center shadow-lg">
-            <div className="w-16 h-16 rounded-full bg-[#4A82A0]/12 text-[#4A82A0] flex items-center justify-center mb-4">
+            <div className="w-16 h-16 rounded-full bg-[#435A66]/12 text-[#435A66] flex items-center justify-center mb-4">
               <Sparkles className="w-8 h-8" />
             </div>
             <h2 className="font-condensed text-3xl font-extrabold uppercase tracking-tight text-neutral-900">
@@ -194,7 +194,7 @@ export function DiscoverScreen({
                 type="button"
                 disabled={resetting}
                 onClick={handleResetSkipped}
-                className="mt-6 px-5 py-3 rounded-2xl bg-[#4A82A0] hover:bg-[#3B6B85] text-white text-xs font-bold uppercase tracking-wider flex items-center gap-2 cursor-pointer"
+                className="mt-6 px-5 py-3 rounded-2xl bg-[#435A66] hover:bg-[#354852] text-white text-xs font-bold uppercase tracking-wider flex items-center gap-2 cursor-pointer"
               >
                 <RotateCcw
                   className={`w-4 h-4 ${resetting ? "animate-spin" : ""}`}
@@ -323,7 +323,7 @@ export function DiscoverScreen({
             </div>
 
             <div>
-              <h3 className="font-display text-3xl text-[#4A82A0] tracking-tight">
+              <h3 className="font-display text-3xl text-[#435A66] tracking-tight">
                 {t.discover.connectionTitle}
               </h3>
               <p className="mt-1.5 text-sm text-neutral-600">

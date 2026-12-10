@@ -21,7 +21,7 @@ export function LanguageToggle({ variant = "light" }: { variant?: "light" | "dar
         onClick={() => setLocale("es")}
         className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
           locale === "es"
-            ? "bg-white text-[#4A82A0] shadow-xs"
+            ? "bg-white text-[#435A66] shadow-xs"
             : variant === "dark"
               ? "text-white/85 hover:text-white"
               : "text-neutral-600 hover:text-neutral-900"
@@ -34,7 +34,7 @@ export function LanguageToggle({ variant = "light" }: { variant?: "light" | "dar
         onClick={() => setLocale("en")}
         className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
           locale === "en"
-            ? "bg-white text-[#4A82A0] shadow-xs"
+            ? "bg-white text-[#435A66] shadow-xs"
             : variant === "dark"
               ? "text-white/85 hover:text-white"
               : "text-neutral-600 hover:text-neutral-900"

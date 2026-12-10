@@ -157,7 +157,7 @@ export function ChatThread({
   };
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 bg-[#4A82A0]">
+    <div className="flex-1 flex flex-col min-h-0 bg-[#435A66]">
       {/* Header */}
       <header className="px-4 pb-3 flex items-center gap-3 safe-top shrink-0 text-white relative">
         <button
@@ -226,7 +226,7 @@ export function ChatThread({
         <div className="flex-1 overflow-y-auto px-4 py-4 space-y-2.5">
           {loading ? (
             <div className="h-full flex items-center justify-center">
-              <Loader2 className="w-6 h-6 animate-spin text-[#4A82A0]" />
+              <Loader2 className="w-6 h-6 animate-spin text-[#435A66]" />
             </div>
           ) : messages.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center px-6 text-neutral-400">
@@ -252,7 +252,7 @@ export function ChatThread({
                   <div
                     className={`max-w-[78%] px-3.5 py-2.5 rounded-2xl text-sm leading-snug break-words ${
                       mine
-                        ? "bg-[#4A82A0] text-white rounded-br-md"
+                        ? "bg-[#435A66] text-white rounded-br-md"
                         : "bg-neutral-100 text-neutral-900 rounded-bl-md"
                     }`}
                   >
@@ -289,13 +289,13 @@ export function ChatThread({
             onChange={(e) => setDraft(e.target.value)}
             placeholder={t.chats.typeMessage}
             maxLength={2000}
-            className="flex-1 px-4 py-3 rounded-full bg-neutral-100 text-[16px] sm:text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#4A82A0]"
+            className="flex-1 px-4 py-3 rounded-full bg-neutral-100 text-[16px] sm:text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#435A66]"
           />
           <button
             type="submit"
             disabled={!draft.trim() || sending}
             aria-label={t.chats.send}
-            className="w-11 h-11 rounded-full bg-[#4A82A0] hover:bg-[#3B6B85] disabled:opacity-40 text-white flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+            className="w-11 h-11 rounded-full bg-[#435A66] hover:bg-[#354852] disabled:opacity-40 text-white flex items-center justify-center shrink-0 transition-colors cursor-pointer"
           >
             <Send className="w-4 h-4" />
           </button>

@@ -150,12 +150,12 @@ export function AuthScreen({
   };
 
   return (
-    <div className="flex-1 flex flex-col bg-[#4A82A0] min-h-0">
+    <div className="flex-1 flex flex-col bg-[#435A66] min-h-0">
       <header className="px-5 pt-6 pb-4 safe-top shrink-0">
         <div className="flex items-center justify-between">
           <h1 className="font-display text-4xl tracking-tight leading-none">
-            <span className="text-black">NOMAD</span>
-            <span className="text-white">NOW</span>
+            <span className="text-white">NOMAD</span>
+            <span className="text-[#997F46]">NOW</span>
           </h1>
           <LanguageToggle variant="dark" />
         </div>
@@ -174,7 +174,7 @@ export function AuthScreen({
             }}
             className={`flex-1 py-2 rounded-full text-sm font-semibold transition-all cursor-pointer ${
               mode === "signin"
-                ? "bg-[#4A82A0] text-white shadow-xs"
+                ? "bg-[#435A66] text-white shadow-xs"
                 : "text-neutral-600"
             }`}
           >
@@ -188,7 +188,7 @@ export function AuthScreen({
             }}
             className={`flex-1 py-2 rounded-full text-sm font-semibold transition-all cursor-pointer ${
               mode === "signup"
-                ? "bg-[#4A82A0] text-white shadow-xs"
+                ? "bg-[#435A66] text-white shadow-xs"
                 : "text-neutral-600"
             }`}
           >
@@ -215,7 +215,7 @@ export function AuthScreen({
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder={t.auth.usernamePlaceholder}
-                className="w-full pl-8 pr-4 py-3 rounded-2xl bg-neutral-100 text-neutral-900 placeholder:text-neutral-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#4A82A0]"
+                className="w-full pl-8 pr-4 py-3 rounded-2xl bg-neutral-100 text-neutral-900 placeholder:text-neutral-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#435A66]"
               />
             </div>
             {mode === "signup" && (
@@ -241,7 +241,7 @@ export function AuthScreen({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder={t.auth.passwordPlaceholder}
-                className="w-full pl-4 pr-11 py-3 rounded-2xl bg-neutral-100 text-neutral-900 placeholder:text-neutral-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#4A82A0]"
+                className="w-full pl-4 pr-11 py-3 rounded-2xl bg-neutral-100 text-neutral-900 placeholder:text-neutral-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#435A66]"
               />
               <button
                 type="button"
@@ -272,7 +272,7 @@ export function AuthScreen({
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   placeholder={t.auth.displayNamePlaceholder}
-                  className="w-full px-4 py-3 rounded-2xl bg-neutral-100 text-neutral-900 placeholder:text-neutral-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#4A82A0]"
+                  className="w-full px-4 py-3 rounded-2xl bg-neutral-100 text-neutral-900 placeholder:text-neutral-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#435A66]"
                 />
               </div>
 
@@ -288,7 +288,7 @@ export function AuthScreen({
                   value={apartmentNumber}
                   onChange={(e) => setApartmentNumber(e.target.value)}
                   placeholder={t.auth.apartmentPlaceholder}
-                  className="w-full px-4 py-3 rounded-2xl bg-neutral-100 text-neutral-900 placeholder:text-neutral-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#4A82A0]"
+                  className="w-full px-4 py-3 rounded-2xl bg-neutral-100 text-neutral-900 placeholder:text-neutral-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#435A66]"
                 />
                 <p className="mt-1 text-[11px] text-neutral-500">
                   {t.auth.apartmentHint}
@@ -311,7 +311,7 @@ export function AuthScreen({
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
                   placeholder={t.auth.bioPlaceholder}
-                  className="w-full px-4 py-3 rounded-2xl bg-neutral-100 text-neutral-900 placeholder:text-neutral-400 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-[#4A82A0]"
+                  className="w-full px-4 py-3 rounded-2xl bg-neutral-100 text-neutral-900 placeholder:text-neutral-400 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-[#435A66]"
                 />
               </div>
 
@@ -347,7 +347,7 @@ export function AuthScreen({
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="w-16 h-16 rounded-2xl bg-neutral-100 border-2 border-dashed border-neutral-300 flex items-center justify-center text-neutral-400 hover:border-[#4A82A0] hover:text-[#4A82A0] transition-colors shrink-0 cursor-pointer"
+                      className="w-16 h-16 rounded-2xl bg-neutral-100 border-2 border-dashed border-neutral-300 flex items-center justify-center text-neutral-400 hover:border-[#435A66] hover:text-[#435A66] transition-colors shrink-0 cursor-pointer"
                     >
                       <Camera className="w-6 h-6" />
                     </button>
@@ -356,7 +356,7 @@ export function AuthScreen({
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="font-semibold text-[#4A82A0] hover:underline cursor-pointer"
+                      className="font-semibold text-[#435A66] hover:underline cursor-pointer"
                     >
                       {photoPreview ? t.auth.photoChange : t.auth.photoPick}
                     </button>
@@ -376,7 +376,7 @@ export function AuthScreen({
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3.5 rounded-2xl bg-[#4A82A0] hover:bg-[#3B6B85] disabled:opacity-60 text-white font-condensed text-xl font-bold uppercase tracking-wider transition-colors flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full py-3.5 rounded-2xl bg-[#435A66] hover:bg-[#354852] disabled:opacity-60 text-white font-condensed text-xl font-bold uppercase tracking-wider transition-colors flex items-center justify-center gap-2 cursor-pointer"
           >
             {loading && <Loader2 className="w-5 h-5 animate-spin" />}
             {mode === "signin" ? t.auth.submitSignIn : t.auth.submitSignUp}

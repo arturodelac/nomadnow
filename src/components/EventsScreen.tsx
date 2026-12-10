@@ -297,7 +297,7 @@ export function EventsScreen({
     const past = isPastEvent(selectedEvent.starts_at);
 
     return (
-      <div className="flex-1 flex flex-col min-h-0 bg-[#4A82A0]">
+      <div className="flex-1 flex flex-col min-h-0 bg-[#435A66]">
         <header className="px-4 pb-3 flex items-center gap-3 safe-top shrink-0 text-white">
           <button
             type="button"
@@ -340,12 +340,12 @@ export function EventsScreen({
             </h2>
 
             <div className="mt-3 flex flex-wrap gap-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#4A82A0]/12 text-[#3b6b85] text-xs font-semibold">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#435A66]/12 text-[#354852] text-xs font-semibold">
                 <Calendar className="w-3.5 h-3.5" />
                 {formatEventDateTime(selectedEvent.starts_at, locale)}
               </span>
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-neutral-100 text-neutral-700 text-xs font-semibold">
-                <MapPin className="w-3.5 h-3.5 text-[#4A82A0]" />
+                <MapPin className="w-3.5 h-3.5 text-[#435A66]" />
                 {selectedEvent.location}
               </span>
             </div>
@@ -374,7 +374,7 @@ export function EventsScreen({
                 <button
                   type="button"
                   onClick={() => onOpenEventChat(selectedEvent)}
-                  className="w-full py-3.5 rounded-2xl bg-[#4A82A0] hover:bg-[#3B6B85] text-white font-condensed text-xl font-bold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full py-3.5 rounded-2xl bg-[#435A66] hover:bg-[#354852] text-white font-condensed text-xl font-bold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <MessageCircle className="w-5 h-5" />
                   {t.events.openGroupChat}
@@ -417,7 +417,7 @@ export function EventsScreen({
           {/* Participants list */}
           <div className="pt-2 border-t border-neutral-100">
             <div className="flex items-center gap-2 mb-3">
-              <Users className="w-4 h-4 text-[#4A82A0]" />
+              <Users className="w-4 h-4 text-[#435A66]" />
               <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-500">
                 {t.events.participantsTitle} ({selectedEvent.participants.length})
               </h3>
@@ -441,7 +441,7 @@ export function EventsScreen({
                         {p.display_name}
                       </p>
                       {p.id === selectedEvent.creator_id && (
-                        <span className="px-2 py-0.5 rounded-full bg-[#4A82A0]/15 text-[#4A82A0] text-[10px] font-bold uppercase">
+                        <span className="px-2 py-0.5 rounded-full bg-[#435A66]/15 text-[#435A66] text-[10px] font-bold uppercase">
                           {t.events.hostBadge}
                         </span>
                       )}
@@ -462,7 +462,7 @@ export function EventsScreen({
   const visibleEvents = subTab === "upcoming" ? upcomingEvents : pastEvents;
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 bg-[#4A82A0]">
+    <div className="flex-1 flex flex-col min-h-0 bg-[#435A66]">
       <header className="px-5 pb-4 safe-top shrink-0">
         <div className="h-[44px] flex items-center justify-between gap-3">
           <h1 className="font-display text-[40px] tracking-tight text-white uppercase leading-none select-none">
@@ -474,7 +474,7 @@ export function EventsScreen({
               clearCreateForm();
               setShowCreate(true);
             }}
-            className="px-3.5 py-2 rounded-full bg-white text-[#4A82A0] text-xs font-bold uppercase tracking-wide flex items-center gap-1 shadow-xs hover:bg-neutral-50 cursor-pointer shrink-0"
+            className="px-3.5 py-2 rounded-full bg-white text-[#435A66] text-xs font-bold uppercase tracking-wide flex items-center gap-1 shadow-xs hover:bg-neutral-50 cursor-pointer shrink-0"
           >
             <Plus className="w-4 h-4 stroke-[2.8]" />
             {t.events.createBtn}
@@ -490,7 +490,7 @@ export function EventsScreen({
             onClick={() => setSubTab("upcoming")}
             className={`flex-1 py-2 rounded-full text-xs font-bold uppercase tracking-wide transition-all cursor-pointer ${
               subTab === "upcoming"
-                ? "bg-[#4A82A0] text-white"
+                ? "bg-[#435A66] text-white"
                 : "text-neutral-600"
             }`}
           >
@@ -501,7 +501,7 @@ export function EventsScreen({
             onClick={() => setSubTab("past")}
             className={`flex-1 py-2 rounded-full text-xs font-bold uppercase tracking-wide transition-all cursor-pointer ${
               subTab === "past"
-                ? "bg-[#4A82A0] text-white"
+                ? "bg-[#435A66] text-white"
                 : "text-neutral-600"
             }`}
           >
@@ -511,11 +511,11 @@ export function EventsScreen({
 
         {loading ? (
           <div className="flex-1 flex items-center justify-center">
-            <Loader2 className="w-6 h-6 animate-spin text-[#4A82A0]" />
+            <Loader2 className="w-6 h-6 animate-spin text-[#435A66]" />
           </div>
         ) : visibleEvents.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center text-center px-6">
-            <div className="w-14 h-14 rounded-full bg-[#4A82A0]/12 text-[#4A82A0] flex items-center justify-center mb-3">
+            <div className="w-14 h-14 rounded-full bg-[#435A66]/12 text-[#435A66] flex items-center justify-center mb-3">
               <Calendar className="w-7 h-7" />
             </div>
             <p className="font-condensed text-2xl font-extrabold uppercase text-neutral-800">
@@ -544,7 +544,7 @@ export function EventsScreen({
                       setSelectedEventId(ev.id);
                     }
                   }}
-                  className="rounded-3xl border border-neutral-200/80 bg-white shadow-xs overflow-hidden hover:border-[#4A82A0]/50 transition-colors cursor-pointer"
+                  className="rounded-3xl border border-neutral-200/80 bg-white shadow-xs overflow-hidden hover:border-[#435A66]/50 transition-colors cursor-pointer"
                 >
                   {ev.image_url && (
                     <div className="aspect-[16/9] w-full bg-neutral-100 overflow-hidden">
@@ -558,12 +558,12 @@ export function EventsScreen({
 
                   <div className="p-4 space-y-2.5">
                     <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#4A82A0]/12 text-[#3b6b85]">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#435A66]/12 text-[#354852]">
                         <Calendar className="w-3 h-3" />
                         {formatEventDateTime(ev.starts_at, locale)}
                       </span>
                       <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-neutral-100 text-neutral-600">
-                        <MapPin className="w-3 h-3 text-[#4A82A0]" />
+                        <MapPin className="w-3 h-3 text-[#435A66]" />
                         {ev.location}
                       </span>
                     </div>
@@ -609,7 +609,7 @@ export function EventsScreen({
                           className={`px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1 shrink-0 transition-colors cursor-pointer ${
                             ev.isAttending
                               ? "bg-[#4BA572]/15 text-[#2d7a4f]"
-                              : "bg-[#4A82A0] text-white hover:bg-[#3B6B85]"
+                              : "bg-[#435A66] text-white hover:bg-[#354852]"
                           } ${isHost ? "opacity-90 cursor-default" : ""}`}
                         >
                           {ev.isAttending && <Check className="w-3.5 h-3.5" />}
@@ -660,7 +660,7 @@ export function EventsScreen({
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder={t.events.fieldTitlePlaceholder}
-                  className="w-full px-3.5 py-2.5 rounded-2xl bg-neutral-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#4A82A0]"
+                  className="w-full px-3.5 py-2.5 rounded-2xl bg-neutral-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#435A66]"
                 />
               </div>
 
@@ -673,7 +673,7 @@ export function EventsScreen({
                   required
                   value={startsAt}
                   onChange={(e) => setStartsAt(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-2xl bg-neutral-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#4A82A0]"
+                  className="w-full px-3.5 py-2.5 rounded-2xl bg-neutral-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#435A66]"
                 />
               </div>
 
@@ -688,7 +688,7 @@ export function EventsScreen({
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
                   placeholder={t.events.fieldLocationPlaceholder}
-                  className="w-full px-3.5 py-2.5 rounded-2xl bg-neutral-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#4A82A0]"
+                  className="w-full px-3.5 py-2.5 rounded-2xl bg-neutral-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#435A66]"
                 />
               </div>
 
@@ -707,7 +707,7 @@ export function EventsScreen({
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder={t.events.fieldDescriptionPlaceholder}
-                  className="w-full px-3.5 py-2.5 rounded-2xl bg-neutral-100 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-[#4A82A0]"
+                  className="w-full px-3.5 py-2.5 rounded-2xl bg-neutral-100 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-[#435A66]"
                 />
               </div>
 
@@ -747,7 +747,7 @@ export function EventsScreen({
                   <button
                     type="button"
                     onClick={() => fileRef.current?.click()}
-                    className="w-full py-3 rounded-2xl bg-neutral-100 border-2 border-dashed border-neutral-300 hover:border-[#4A82A0] text-neutral-500 hover:text-[#4A82A0] text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full py-3 rounded-2xl bg-neutral-100 border-2 border-dashed border-neutral-300 hover:border-[#435A66] text-neutral-500 hover:text-[#435A66] text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <Camera className="w-4 h-4" />
                     {t.events.pickImage}
@@ -764,7 +764,7 @@ export function EventsScreen({
               <button
                 type="submit"
                 disabled={creating}
-                className="w-full py-3.5 rounded-2xl bg-[#4A82A0] hover:bg-[#3B6B85] disabled:opacity-60 text-white font-condensed text-xl font-bold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-3.5 rounded-2xl bg-[#435A66] hover:bg-[#354852] disabled:opacity-60 text-white font-condensed text-xl font-bold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer"
               >
                 {creating && <Loader2 className="w-5 h-5 animate-spin" />}
                 {t.events.publishBtn}

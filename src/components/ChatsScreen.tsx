@@ -273,7 +273,7 @@ export function ChatsScreen({
     matchingNeighbors.length > 0;
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 bg-[#4A82A0]">
+    <div className="flex-1 flex flex-col min-h-0 bg-[#435A66]">
       {/* CHATS Header matching mockup 1 */}
       <header className="px-5 pb-4 safe-top shrink-0">
         <div className="h-[44px] flex items-center">
@@ -293,7 +293,7 @@ export function ChatsScreen({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t.chats.searchPlaceholder}
-            className="w-full pl-11 pr-10 py-3.5 rounded-full bg-[#D4D4D4] text-neutral-900 placeholder:text-neutral-600/80 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#4A82A0]"
+            className="w-full pl-11 pr-10 py-3.5 rounded-full bg-[#D4D4D4] text-neutral-900 placeholder:text-neutral-600/80 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#435A66]"
           />
           {query && (
             <button
@@ -311,7 +311,7 @@ export function ChatsScreen({
 
         {loading ? (
           <div className="flex-1 flex items-center justify-center">
-            <Loader2 className="w-6 h-6 animate-spin text-[#4A82A0]" />
+            <Loader2 className="w-6 h-6 animate-spin text-[#435A66]" />
           </div>
         ) : !trimmed && !hasAnyInboxItems ? (
           <div className="flex-1 flex flex-col items-center justify-center text-center px-6">
@@ -355,7 +355,7 @@ export function ChatsScreen({
                           className="w-[52px] h-[52px] rounded-full object-cover shrink-0 bg-neutral-100"
                         />
                       ) : (
-                        <div className="w-[52px] h-[52px] rounded-full bg-[#4A82A0]/15 text-[#4A82A0] flex items-center justify-center shrink-0">
+                        <div className="w-[52px] h-[52px] rounded-full bg-[#435A66]/15 text-[#435A66] flex items-center justify-center shrink-0">
                           <Calendar className="w-5 h-5" />
                         </div>
                       )}
@@ -367,7 +367,7 @@ export function ChatsScreen({
                             <span className="text-[17px] font-black text-[#222222] leading-tight truncate">
                               {ev.title}
                             </span>
-                            <span className="px-1.5 py-0.5 rounded bg-[#4A82A0]/12 text-[#4A82A0] text-[10px] font-bold uppercase shrink-0">
+                            <span className="px-1.5 py-0.5 rounded bg-[#435A66]/12 text-[#435A66] text-[10px] font-bold uppercase shrink-0">
                               {t.chats.eventBadge}
                             </span>
                           </div>
@@ -490,7 +490,7 @@ export function ChatsScreen({
                         {neighbor.bio ? ` · ${neighbor.bio}` : ""}
                       </p>
                     </div>
-                    <span className="px-3 py-1.5 rounded-full bg-[#4A82A0]/12 text-[#4A82A0] text-[11px] font-bold flex items-center gap-1 shrink-0">
+                    <span className="px-3 py-1.5 rounded-full bg-[#435A66]/12 text-[#435A66] text-[11px] font-bold flex items-center gap-1 shrink-0">
                       {openingId === neighbor.id ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
                       ) : (
