@@ -32,6 +32,7 @@ export function DiscoverScreen({
 
   // Drag / swipe gesture state
   const [dragX, setDragX] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
   const [exitDir, setExitDir] = useState<"left" | "right" | null>(null);
   const dragStartRef = useRef<number | null>(null);
 
@@ -92,6 +93,13 @@ export function DiscoverScreen({
     setDragX(0);
     setExitDir(null);
 
+    const rollback = () => {
+      setDeck((prev) => [target, ...prev]);
+      if (action === "pass") {
+        setSkippedCount((c) => Math.max(0, c - 1));
+      }
+    };
+
     try {
       const supabase = createClient();
       const { data, error } = await supabase.rpc("record_swipe", {
@@ -99,7 +107,12 @@ export function DiscoverScreen({
         p_action: action,
       });
 
-      if (!error && data?.matched && data?.conversation_id) {
+      if (error) {
+        rollback();
+        return;
+      }
+
+      if (data?.matched && data?.conversation_id) {
         const conversationId = data.conversation_id as string;
         setMatchModal({
           peer: target,
@@ -111,6 +124,8 @@ export function DiscoverScreen({
           conversationId,
         });
       }
+    } catch {
+      rollback();
     } finally {
       setSubmitting(false);
     }
@@ -132,6 +147,7 @@ export function DiscoverScreen({
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (submitting) return;
     dragStartRef.current = e.clientX;
+    setIsDragging(true);
     e.currentTarget.setPointerCapture(e.pointerId);
   };
 
@@ -143,6 +159,7 @@ export function DiscoverScreen({
   const onPointerUp = () => {
     if (dragStartRef.current === null) return;
     dragStartRef.current = null;
+    setIsDragging(false);
     if (dragX > 95) {
       handleAction("like");
     } else if (dragX < -95) {
@@ -150,6 +167,13 @@ export function DiscoverScreen({
     } else {
       setDragX(0);
     }
+  };
+
+  const onPointerCancel = () => {
+    if (dragStartRef.current === null) return;
+    dragStartRef.current = null;
+    setIsDragging(false);
+    setDragX(0);
   };
 
   const cardTransform =
@@ -216,13 +240,12 @@ export function DiscoverScreen({
               onPointerDown={onPointerDown}
               onPointerMove={onPointerMove}
               onPointerUp={onPointerUp}
-              onPointerCancel={onPointerUp}
+              onPointerCancel={onPointerCancel}
               style={{
                 transform: cardTransform,
-                transition:
-                  dragStartRef.current !== null
-                    ? "none"
-                    : "transform 220ms cubic-bezier(0.22, 1, 0.36, 1)",
+                transition: isDragging
+                  ? "none"
+                  : "transform 220ms cubic-bezier(0.22, 1, 0.36, 1)",
               }}
               className="absolute inset-0 rounded-[28px] bg-[#D5DADF] dark:bg-[#32363B] shadow-xl overflow-hidden touch-pan-y select-none"
             >
