@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { AuthChangeEvent, Session } from "@supabase/supabase-js";
 import { Loader2 } from "lucide-react";
 import { compressImageFile } from "@/lib/helpers";
 import { createClient } from "@/lib/supabase/client";
@@ -36,128 +37,308 @@ export function NomadApp() {
   const [discoverRefresh, setDiscoverRefresh] = useState(0);
   const pendingSignupPhotoRef = useRef<File | null>(null);
   const photoUploadPromiseRef = useRef<Promise<void> | null>(null);
+  const loadedUserIdRef = useRef<string | null>(null);
+  const inFlightLoadRef = useRef<Promise<void> | null>(null);
 
-  const loadSessionAndProfile = useCallback(async () => {
-    const supabase = createClient();
-    const {
-      data: { user },
-      error: userError,
-    } = await supabase.auth.getUser();
-
-    if (userError || !user) {
-      setSessionUserId(null);
-      setProfile(null);
-      setLoadError(null);
-      setActiveChat(null);
-      setActiveEventChat(null);
-      setInitializing(false);
-      return;
-    }
-
-    setSessionUserId(user.id);
-
-    // If the resident selected an optional photo during signup, upload it now
-    // and ensure concurrent auth callbacks wait for it before reading profiles.
-    const signupPhoto = pendingSignupPhotoRef.current;
-    if (signupPhoto) {
-      pendingSignupPhotoRef.current = null;
-      photoUploadPromiseRef.current = (async () => {
-        try {
-          const compressed = await compressImageFile(signupPhoto);
-          const path = `${user.id}/avatar-${Date.now()}.jpg`;
-          const { error: uploadError } = await supabase.storage
-            .from("avatars")
-            .upload(path, compressed, {
-              contentType: "image/jpeg",
-              upsert: true,
-            });
-          if (!uploadError) {
-            const { data: urlData } = supabase.storage
-              .from("avatars")
-              .getPublicUrl(path);
-            await supabase
-              .from("profiles")
-              .update({ avatar_url: urlData.publicUrl })
-              .eq("id", user.id);
-          } else {
-            console.error("Signup avatar upload failed:", uploadError);
-          }
-        } catch (err) {
-          console.error("Signup avatar processing failed:", err);
-        } finally {
-          photoUploadPromiseRef.current = null;
-        }
-      })();
-    }
-
-    if (photoUploadPromiseRef.current) {
-      await photoUploadPromiseRef.current;
-    }
-
-    const { data, error: profileError } = await supabase
-      .from("profiles")
-      .select("*")
-      .eq("id", user.id)
-      .single();
-
-    if (profileError || !data) {
-      console.error("Failed to load profile:", profileError);
-      setProfile(null);
-      setLoadError(
-        profileError?.message ||
-          "Signed in, but no profile row was found. Make sure supabase/migrations/001_init.sql has been executed in Supabase SQL Editor."
-      );
-      setInitializing(false);
-      return;
-    }
-
+  const resetSignedOutState = useCallback(() => {
+    loadedUserIdRef.current = null;
+    setSessionUserId(null);
+    setProfile(null);
     setLoadError(null);
-    const loaded = data as Profile;
-    setProfile(loaded);
+    setActiveChat(null);
+    setActiveEventChat(null);
+    setUnreadCount(0);
+    setPendingCount(0);
+    setInitializing(false);
+  }, []);
 
-    if (loaded.status === "approved") {
-      // Load initial unread badge count
-      const { count } = await supabase
-        .from("messages")
-        .select("id", { count: "exact", head: true })
-        .neq("sender_id", loaded.id)
-        .is("read_at", null);
-      setUnreadCount(count ?? 0);
+  const refreshBadgeCounts = useCallback(
+    async (userId: string, role: Profile["role"]) => {
+      const supabase = createClient();
 
-      // Load pending approvals count if admin
-      if (loaded.role === "admin") {
+      const [{ count: dmUnread }, { data: myParts }] = await Promise.all([
+        supabase
+          .from("messages")
+          .select("id", { count: "exact", head: true })
+          .neq("sender_id", userId)
+          .is("read_at", null),
+        supabase
+          .from("event_participants")
+          .select("event_id, last_read_at")
+          .eq("user_id", userId),
+      ]);
+
+      let eventUnread = 0;
+      const parts =
+        (myParts as { event_id: string; last_read_at: string }[]) ?? [];
+      if (parts.length > 0) {
+        const readMap = new Map<string, number>();
+        let earliestMs = Infinity;
+        parts.forEach((p) => {
+          const ms = new Date(p.last_read_at).getTime();
+          readMap.set(p.event_id, ms);
+          if (ms < earliestMs) earliestMs = ms;
+        });
+
+        const { data: evMsgs } = await supabase
+          .from("event_messages")
+          .select("event_id, created_at")
+          .in("event_id", Array.from(readMap.keys()))
+          .neq("sender_id", userId)
+          .gt("created_at", new Date(earliestMs).toISOString());
+
+        (
+          (evMsgs as { event_id: string; created_at: string }[]) ?? []
+        ).forEach((m) => {
+          const lastRead = readMap.get(m.event_id);
+          if (
+            lastRead !== undefined &&
+            new Date(m.created_at).getTime() > lastRead
+          ) {
+            eventUnread += 1;
+          }
+        });
+      }
+
+      setUnreadCount((dmUnread ?? 0) + eventUnread);
+
+      if (role === "admin") {
         const { count: pCount } = await supabase
           .from("profiles")
           .select("id", { count: "exact", head: true })
           .eq("status", "pending");
         setPendingCount(pCount ?? 0);
       }
-    }
+    },
+    []
+  );
 
-    setInitializing(false);
-  }, []);
+  const loadSessionAndProfile = useCallback(
+    async (options?: { knownUserId?: string; force?: boolean }) => {
+      const force = options?.force ?? false;
+
+      if (!force && inFlightLoadRef.current) {
+        return inFlightLoadRef.current;
+      }
+
+      if (
+        !force &&
+        options?.knownUserId &&
+        loadedUserIdRef.current === options.knownUserId &&
+        !pendingSignupPhotoRef.current
+      ) {
+        setInitializing(false);
+        return;
+      }
+
+      const task = (async () => {
+        const supabase = createClient();
+        let userId = options?.knownUserId ?? null;
+
+        if (!userId) {
+          const {
+            data: { user },
+            error: userError,
+          } = await supabase.auth.getUser();
+
+          if (userError || !user) {
+            resetSignedOutState();
+            return;
+          }
+          userId = user.id;
+        }
+
+        setSessionUserId(userId);
+
+        // If the resident selected an optional photo during signup, upload it now
+        // and ensure concurrent auth callbacks wait for it before reading profiles.
+        const signupPhoto = pendingSignupPhotoRef.current;
+        if (signupPhoto) {
+          pendingSignupPhotoRef.current = null;
+          photoUploadPromiseRef.current = (async () => {
+            try {
+              const compressed = await compressImageFile(signupPhoto);
+              const path = `${userId}/avatar-${Date.now()}.jpg`;
+              const { error: uploadError } = await supabase.storage
+                .from("avatars")
+                .upload(path, compressed, {
+                  contentType: "image/jpeg",
+                  upsert: true,
+                });
+              if (!uploadError) {
+                const { data: urlData } = supabase.storage
+                  .from("avatars")
+                  .getPublicUrl(path);
+                await supabase
+                  .from("profiles")
+                  .update({ avatar_url: urlData.publicUrl })
+                  .eq("id", userId);
+              } else {
+                console.error("Signup avatar upload failed:", uploadError);
+              }
+            } catch (err) {
+              console.error("Signup avatar processing failed:", err);
+            } finally {
+              photoUploadPromiseRef.current = null;
+            }
+          })();
+        }
+
+        if (photoUploadPromiseRef.current) {
+          await photoUploadPromiseRef.current;
+        }
+
+        const { data, error: profileError } = await supabase
+          .from("profiles")
+          .select("*")
+          .eq("id", userId)
+          .single();
+
+        if (profileError || !data) {
+          console.error("Failed to load profile:", profileError);
+          loadedUserIdRef.current = null;
+          setProfile(null);
+          setLoadError(
+            profileError?.message ||
+              "Signed in, but no profile row was found. Make sure supabase/migrations/001_init.sql has been executed in Supabase SQL Editor."
+          );
+          setInitializing(false);
+          return;
+        }
+
+        setLoadError(null);
+        const loaded = data as Profile;
+        loadedUserIdRef.current = loaded.id;
+        setProfile(loaded);
+
+        if (loaded.status === "approved") {
+          await refreshBadgeCounts(loaded.id, loaded.role);
+        }
+
+        setInitializing(false);
+      })();
+
+      inFlightLoadRef.current = task;
+      try {
+        await task;
+      } finally {
+        if (inFlightLoadRef.current === task) {
+          inFlightLoadRef.current = null;
+        }
+      }
+    },
+    [refreshBadgeCounts, resetSignedOutState]
+  );
 
   useEffect(() => {
-    loadSessionAndProfile();
-
+    let active = true;
+    const timers: ReturnType<typeof setTimeout>[] = [];
     const supabase = createClient();
+
+    const scheduleLoad = (userId: string) => {
+      const id = setTimeout(() => {
+        if (active) {
+          void loadSessionAndProfile({ knownUserId: userId });
+        }
+      }, 0);
+      timers.push(id);
+    };
+
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event: string) => {
-      loadSessionAndProfile();
-    });
+    } = supabase.auth.onAuthStateChange(
+      (event: AuthChangeEvent, session: Session | null) => {
+        if (!active) return;
+
+        if (event === "TOKEN_REFRESHED" || event === "USER_UPDATED") {
+          return;
+        }
+
+        if (event === "SIGNED_OUT") {
+          resetSignedOutState();
+          return;
+        }
+
+        if (event === "INITIAL_SESSION") {
+          if (!session?.user) {
+            resetSignedOutState();
+            return;
+          }
+          scheduleLoad(session.user.id);
+          return;
+        }
+
+        if (event === "SIGNED_IN" && session?.user) {
+          if (
+            loadedUserIdRef.current === session.user.id &&
+            !pendingSignupPhotoRef.current
+          ) {
+            return;
+          }
+          scheduleLoad(session.user.id);
+        }
+      }
+    );
 
     return () => {
+      active = false;
+      timers.forEach(clearTimeout);
       subscription.unsubscribe();
     };
-  }, [loadSessionAndProfile]);
+  }, [loadSessionAndProfile, resetSignedOutState]);
+
+  // Keep Chats & Admin nav badges live across every tab
+  useEffect(() => {
+    if (!profile || profile.status !== "approved") return;
+
+    const supabase = createClient();
+    let debounceId: ReturnType<typeof setTimeout> | null = null;
+
+    const scheduleBadgeRefresh = () => {
+      if (debounceId) clearTimeout(debounceId);
+      debounceId = setTimeout(() => {
+        void refreshBadgeCounts(profile.id, profile.role);
+      }, 250);
+    };
+
+    const channel = supabase
+      .channel(`nav-badges:${profile.id}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "messages" },
+        scheduleBadgeRefresh
+      )
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "event_messages" },
+        scheduleBadgeRefresh
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "event_participants" },
+        scheduleBadgeRefresh
+      );
+
+    if (profile.role === "admin") {
+      channel.on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "profiles" },
+        scheduleBadgeRefresh
+      );
+    }
+
+    channel.subscribe();
+
+    return () => {
+      if (debounceId) clearTimeout(debounceId);
+      supabase.removeChannel(channel);
+    };
+  }, [profile, refreshBadgeCounts]);
 
   const handleSignOut = async () => {
     const supabase = createClient();
     await supabase.auth.signOut();
-    setProfile(null);
-    setActiveChat(null);
-    setActiveEventChat(null);
+    resetSignedOutState();
     setActiveTab("discover");
   };
 
@@ -192,7 +373,7 @@ export function NomadApp() {
           <div className="flex gap-2">
             <button
               type="button"
-              onClick={loadSessionAndProfile}
+              onClick={() => void loadSessionAndProfile({ force: true })}
               className="flex-1 py-3 rounded-2xl bg-[#4A82A0] text-white text-sm font-bold cursor-pointer"
             >
               Retry
@@ -213,7 +394,7 @@ export function NomadApp() {
   if (!profile) {
     return (
       <AuthScreen
-        onAuthenticated={loadSessionAndProfile}
+        onAuthenticated={() => loadSessionAndProfile()}
         onQueueSignupPhoto={(file) => {
           pendingSignupPhotoRef.current = file;
         }}
@@ -225,7 +406,7 @@ export function NomadApp() {
     return (
       <PendingScreen
         profile={profile}
-        onRefresh={loadSessionAndProfile}
+        onRefresh={() => loadSessionAndProfile({ force: true })}
         onSignOut={handleSignOut}
       />
     );
@@ -240,11 +421,13 @@ export function NomadApp() {
         onBack={() => {
           setActiveChat(null);
           setActiveTab("chats");
+          void refreshBadgeCounts(profile.id, profile.role);
         }}
         onBlocked={() => {
           setActiveChat(null);
           setDiscoverRefresh((n) => n + 1);
           setActiveTab("chats");
+          void refreshBadgeCounts(profile.id, profile.role);
         }}
       />
     );
@@ -259,6 +442,7 @@ export function NomadApp() {
           const backTab = activeEventChat.returnTab;
           setActiveEventChat(null);
           setActiveTab(backTab);
+          void refreshBadgeCounts(profile.id, profile.role);
         }}
       />
     );
@@ -305,7 +489,7 @@ export function NomadApp() {
       {activeTab === "profile" && (
         <ProfileScreen
           profile={profile}
-          onProfileUpdated={loadSessionAndProfile}
+          onProfileUpdated={() => loadSessionAndProfile({ force: true })}
           onSkippedReset={() => setDiscoverRefresh((n) => n + 1)}
           onSignOut={handleSignOut}
         />
