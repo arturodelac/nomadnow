@@ -323,7 +323,7 @@ export function EventsScreen({
           )}
         </header>
 
-        <div className="flex-1 bg-white dark:bg-[#232629] rounded-t-[28px] overflow-y-auto px-5 pt-5 pb-6 space-y-5">
+        <div className="flex-1 bg-white dark:bg-[#232629] rounded-t-[28px] overflow-y-auto px-5 pt-5 pb-24 space-y-5">
           {selectedEvent.image_url && (
             <div className="rounded-2xl overflow-hidden bg-neutral-100 dark:bg-[#32363B] aspect-[16/10] w-full">
               <img
@@ -482,7 +482,7 @@ export function EventsScreen({
         </div>
       </header>
 
-      <div className="flex-1 bg-white dark:bg-[#232629] rounded-t-[28px] px-5 pt-5 pb-4 overflow-y-auto flex flex-col min-h-0">
+      <div className="flex-1 bg-white dark:bg-[#232629] rounded-t-[28px] px-5 pt-5 pb-24 overflow-y-auto flex flex-col min-h-0">
         {/* Upcoming / Past Switcher */}
         <div className="flex rounded-full bg-neutral-100 dark:bg-[#2C3034] p-1 mb-4 shrink-0">
           <button

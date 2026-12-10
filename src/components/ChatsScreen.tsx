@@ -284,7 +284,7 @@ export function ChatsScreen({
       </header>
 
       {/* Rounded Sheet matching mockup 1 */}
-      <div className="flex-1 bg-white dark:bg-[#232629] rounded-t-[28px] px-5 pt-5 pb-4 overflow-y-auto flex flex-col min-h-0">
+      <div className="flex-1 bg-white dark:bg-[#232629] rounded-t-[28px] px-5 pt-5 pb-24 overflow-y-auto flex flex-col min-h-0">
         {/* Gray Pill Search Bar matching mockup 1 */}
         <div className="relative mb-5 shrink-0">
           <Search className="w-4 h-4 text-neutral-500 dark:text-neutral-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />

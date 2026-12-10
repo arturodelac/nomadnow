@@ -160,7 +160,7 @@ export function DiscoverScreen({
         : `translateX(${dragX}px) rotate(${dragX * 0.04}deg)`;
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 bg-[#435A66] px-4 pb-4">
+    <div className="flex-1 flex flex-col min-h-0 bg-[#435A66] px-4 pb-24">
       {/* NOMADNOW wordmark matching mockup */}
       <header className="px-1 pb-4 safe-top shrink-0">
         <div className="h-[44px] flex items-center justify-center">

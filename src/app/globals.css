@@ -69,6 +69,11 @@ html.dark body {
     );
   }
 
+  html[data-discover-tab] {
+    background-color: #435a66;
+    background-image: none;
+  }
+
   body {
     position: fixed;
     inset: 0;
@@ -97,6 +102,14 @@ html.dark body {
 
 .keyboard-open .safe-bottom {
   padding-bottom: 0.55rem;
+}
+
+.floating-nav-wrap {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.75rem);
+}
+
+.keyboard-open .floating-nav-wrap {
+  display: none;
 }
 
 .safe-top {

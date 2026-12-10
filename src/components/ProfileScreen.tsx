@@ -147,7 +147,7 @@ export function ProfileScreen({
         </div>
       </header>
 
-      <div className="flex-1 bg-white dark:bg-[#232629] rounded-t-[28px] px-5 pt-5 pb-6 overflow-y-auto space-y-5">
+      <div className="flex-1 bg-white dark:bg-[#232629] rounded-t-[28px] px-5 pt-5 pb-24 overflow-y-auto space-y-5">
         {/* Mini Card Preview */}
         <div>
           <p className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 mb-2">

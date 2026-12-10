@@ -35,6 +35,7 @@ export function NomadApp() {
   const [unreadCount, setUnreadCount] = useState(0);
   const [pendingCount, setPendingCount] = useState(0);
   const [discoverRefresh, setDiscoverRefresh] = useState(0);
+  const [hideBottomNav, setHideBottomNav] = useState(false);
   const pendingSignupPhotoRef = useRef<File | null>(null);
   const photoUploadPromiseRef = useRef<Promise<void> | null>(null);
   const loadedUserIdRef = useRef<string | null>(null);
@@ -344,6 +345,19 @@ export function NomadApp() {
     };
   }, [profileId, profileStatus, profileRole, refreshBadgeCounts]);
 
+  // Match mobile iOS bottom safe-area gutter to slate on Discover vs sheet tabs
+  useEffect(() => {
+    const isDiscover =
+      profileStatus === "approved" &&
+      !activeChat &&
+      !activeEventChat &&
+      activeTab === "discover";
+    document.documentElement.toggleAttribute("data-discover-tab", isDiscover);
+    return () => {
+      document.documentElement.removeAttribute("data-discover-tab");
+    };
+  }, [profileStatus, activeChat, activeEventChat, activeTab]);
+
   const handleSignOut = async () => {
     const supabase = createClient();
     await supabase.auth.signOut();
@@ -470,7 +484,10 @@ export function NomadApp() {
       )}
 
       {activeTab === "discussions" && (
-        <DiscussionScreen currentUser={profile} />
+        <DiscussionScreen
+          currentUser={profile}
+          onThreadOpenChange={setHideBottomNav}
+        />
       )}
 
       {activeTab === "events" && (
@@ -511,13 +528,18 @@ export function NomadApp() {
         />
       )}
 
-      <BottomNav
-        activeTab={activeTab}
-        onSelect={setActiveTab}
-        isAdmin={profile.role === "admin"}
-        unreadCount={unreadCount}
-        pendingCount={pendingCount}
-      />
+      {!hideBottomNav && (
+        <BottomNav
+          activeTab={activeTab}
+          onSelect={(tab) => {
+            setHideBottomNav(false);
+            setActiveTab(tab);
+          }}
+          isAdmin={profile.role === "admin"}
+          unreadCount={unreadCount}
+          pendingCount={pendingCount}
+        />
+      )}
     </div>
   );
 }

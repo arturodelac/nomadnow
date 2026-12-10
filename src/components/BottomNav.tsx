@@ -57,63 +57,56 @@ export function BottomNav({
     });
   }
 
-  const isBlueAbove = activeTab === "discover";
-  const compact = items.length >= 6;
-
   return (
-    <nav
-      className={`bg-white dark:bg-[#232629] px-1.5 pt-2.5 safe-bottom shrink-0 border-t border-neutral-100 dark:border-white/10 ${
-        isBlueAbove
-          ? "rounded-t-[28px] shadow-[0_-6px_24px_rgba(0,0,0,0.08)] dark:shadow-[0_-6px_24px_rgba(0,0,0,0.35)]"
-          : ""
-      }`}
-    >
-      <div className="flex items-center justify-around">
+    <div className="floating-nav-wrap pointer-events-none absolute inset-x-0 bottom-0 z-30 flex justify-center px-3">
+      <nav
+        aria-label="Primary"
+        className="pointer-events-auto flex items-center gap-0.5 sm:gap-1 p-1.5 rounded-full bg-white/95 dark:bg-[#2C3034]/95 backdrop-blur-md shadow-[0_8px_28px_rgba(0,0,0,0.16)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.5)] border border-black/[0.06] dark:border-white/12 max-w-full"
+      >
         {items.map((item) => {
           const Icon = item.icon;
           const active = activeTab === item.id;
+
+          if (active) {
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onSelect(item.id)}
+                className="relative flex items-center gap-1.5 px-3.5 py-2.5 rounded-full bg-[#997F46] text-white shadow-xs transition-all duration-200 cursor-pointer shrink-0"
+              >
+                <Icon className="w-[18px] h-[18px] stroke-[2.4] shrink-0" />
+                <span className="text-xs font-bold tracking-tight whitespace-nowrap">
+                  {item.label}
+                </span>
+                {item.badge && item.badge > 0 ? (
+                  <span className="ml-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[#A82337] text-white text-[9px] font-bold flex items-center justify-center">
+                    {item.badge > 9 ? "9+" : item.badge}
+                  </span>
+                ) : null}
+              </button>
+            );
+          }
+
           return (
             <button
               key={item.id}
               type="button"
               onClick={() => onSelect(item.id)}
-              className={`relative flex flex-col items-center gap-0.5 ${
-                compact ? "px-1" : "px-2"
-              } py-1.5 rounded-2xl transition-all cursor-pointer min-w-0 ${
-                active
-                  ? "text-[#435A66] dark:text-[#8FB4C7]"
-                  : "text-neutral-400 dark:text-neutral-500 hover:text-neutral-600 dark:hover:text-neutral-300"
-              }`}
+              aria-label={item.label}
+              title={item.label}
+              className="relative p-2.5 rounded-full text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-all duration-200 cursor-pointer shrink-0"
             >
-              <div className="relative">
-                <Icon
-                  className={`${
-                    compact ? "w-5 h-5" : "w-6 h-6"
-                  } transition-transform ${
-                    active ? "scale-110 stroke-[2.4]" : "stroke-[2]"
-                  }`}
-                />
-                {item.badge && item.badge > 0 ? (
-                  <span className="absolute -top-1.5 -right-2 min-w-[16px] h-[16px] px-1 rounded-full bg-[#A82337] text-white text-[9px] font-bold flex items-center justify-center">
-                    {item.badge > 9 ? "9+" : item.badge}
-                  </span>
-                ) : null}
-              </div>
-              <span
-                className={`${
-                  compact ? "text-[10px]" : "text-[11px]"
-                } font-semibold tracking-tight truncate ${
-                  active
-                    ? "text-[#435A66] dark:text-[#8FB4C7]"
-                    : "text-neutral-400 dark:text-neutral-500"
-                }`}
-              >
-                {item.label}
-              </span>
+              <Icon className="w-5 h-5 stroke-[2]" />
+              {item.badge && item.badge > 0 ? (
+                <span className="absolute top-1 right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-[#A82337] text-white text-[9px] font-bold flex items-center justify-center ring-2 ring-white dark:ring-[#2C3034]">
+                  {item.badge > 9 ? "9+" : item.badge}
+                </span>
+              ) : null}
             </button>
           );
         })}
-      </div>
-    </nav>
+      </nav>
+    </div>
   );
 }

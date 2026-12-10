@@ -29,9 +29,13 @@ import { Avatar } from "./Avatar";
 
 interface DiscussionScreenProps {
   currentUser: Profile;
+  onThreadOpenChange?: (open: boolean) => void;
 }
 
-export function DiscussionScreen({ currentUser }: DiscussionScreenProps) {
+export function DiscussionScreen({
+  currentUser,
+  onThreadOpenChange,
+}: DiscussionScreenProps) {
   const { t, locale } = useI18n();
   const [posts, setPosts] = useState<DiscussionPostWithDetails[]>([]);
   const profilesByIdRef = useRef<Map<string, ProfileSummary>>(new Map());
@@ -183,6 +187,13 @@ export function DiscussionScreen({ currentUser }: DiscussionScreenProps) {
     },
     []
   );
+
+  useEffect(() => {
+    onThreadOpenChange?.(Boolean(selectedPostId));
+    return () => {
+      onThreadOpenChange?.(false);
+    };
+  }, [selectedPostId, onThreadOpenChange]);
 
   useEffect(() => {
     if (!selectedPostId) {
@@ -573,7 +584,7 @@ export function DiscussionScreen({ currentUser }: DiscussionScreenProps) {
           {/* Comment Composer */}
           <form
             onSubmit={handleSendComment}
-            className="px-3.5 py-2.5 border-t border-neutral-100 dark:border-white/10 bg-white dark:bg-[#232629] flex items-center gap-2 shrink-0"
+            className="px-3.5 pt-2.5 safe-bottom border-t border-neutral-100 dark:border-white/10 bg-white dark:bg-[#232629] flex items-center gap-2 shrink-0"
           >
             <input
               type="text"
@@ -619,7 +630,7 @@ export function DiscussionScreen({ currentUser }: DiscussionScreenProps) {
         </div>
       </header>
 
-      <div className="flex-1 bg-white dark:bg-[#232629] rounded-t-[28px] px-5 pt-5 pb-4 overflow-y-auto flex flex-col min-h-0">
+      <div className="flex-1 bg-white dark:bg-[#232629] rounded-t-[28px] px-5 pt-5 pb-24 overflow-y-auto flex flex-col min-h-0">
         {loading ? (
           <div className="flex-1 flex items-center justify-center">
             <Loader2 className="w-6 h-6 animate-spin text-[#435A66] dark:text-[#8FB4C7]" />
