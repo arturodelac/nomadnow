@@ -109,12 +109,17 @@ export interface DiscussionCommentRow {
   created_at: string;
 }
 
+export type ProfileSummary = Pick<
+  Profile,
+  "id" | "username" | "display_name" | "avatar_url"
+>;
+
 export interface DiscussionCommentWithAuthor extends DiscussionCommentRow {
-  author: Profile | null;
+  author: ProfileSummary | null;
 }
 
 export interface DiscussionPostWithDetails extends DiscussionPostRow {
-  author: Profile | null;
+  author: ProfileSummary | null;
   likesCount: number;
   dislikesCount: number;
   myVote: -1 | 0 | 1;

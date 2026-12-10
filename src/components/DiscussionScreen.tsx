@@ -23,6 +23,7 @@ import type {
   DiscussionPostWithDetails,
   DiscussionVoteRow,
   Profile,
+  ProfileSummary,
 } from "@/lib/types";
 import { Avatar } from "./Avatar";
 
@@ -33,9 +34,7 @@ interface DiscussionScreenProps {
 export function DiscussionScreen({ currentUser }: DiscussionScreenProps) {
   const { t, locale } = useI18n();
   const [posts, setPosts] = useState<DiscussionPostWithDetails[]>([]);
-  const [profilesById, setProfilesById] = useState<Map<string, Profile>>(
-    () => new Map()
-  );
+  const profilesByIdRef = useRef<Map<string, ProfileSummary>>(new Map());
   const [loading, setLoading] = useState(true);
   const [selectedPostId, setSelectedPostId] = useState<string | null>(null);
 
@@ -55,6 +54,13 @@ export function DiscussionScreen({ currentUser }: DiscussionScreenProps) {
   const [createError, setCreateError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
+  // Always revoke temporary object URLs when replaced or on unmount
+  useEffect(() => {
+    return () => {
+      if (imagePreview) URL.revokeObjectURL(imagePreview);
+    };
+  }, [imagePreview]);
+
   const loadPosts = useCallback(async () => {
     const supabase = createClient();
     const [
@@ -67,20 +73,25 @@ export function DiscussionScreen({ currentUser }: DiscussionScreenProps) {
         .from("discussion_posts")
         .select("*")
         .order("created_at", { ascending: false }),
-      supabase.from("discussion_votes").select("*"),
+      supabase.from("discussion_votes").select("post_id, user_id, vote"),
       supabase.from("discussion_comments").select("id, post_id"),
-      supabase.from("profiles").select("*").eq("status", "approved"),
+      supabase
+        .from("profiles")
+        .select("id, username, display_name, avatar_url")
+        .eq("status", "approved"),
     ]);
 
-    const profileMap = new Map<string, Profile>();
-    ((profileRows as Profile[]) ?? []).forEach((p) => profileMap.set(p.id, p));
-    setProfilesById(profileMap);
+    const profileMap = new Map<string, ProfileSummary>();
+    ((profileRows as ProfileSummary[]) ?? []).forEach((p) =>
+      profileMap.set(p.id, p)
+    );
+    profilesByIdRef.current = profileMap;
 
     const likesMap = new Map<string, number>();
     const dislikesMap = new Map<string, number>();
     const myVoteMap = new Map<string, -1 | 1>();
 
-    ((voteRows as DiscussionVoteRow[]) ?? []).forEach((v) => {
+    ((voteRows as Pick<DiscussionVoteRow, "post_id" | "user_id" | "vote">[]) ?? []).forEach((v) => {
       if (v.vote === 1) {
         likesMap.set(v.post_id, (likesMap.get(v.post_id) ?? 0) + 1);
       } else if (v.vote === -1) {
@@ -118,33 +129,42 @@ export function DiscussionScreen({ currentUser }: DiscussionScreenProps) {
     loadPosts();
 
     const supabase = createClient();
+    let debounceId: ReturnType<typeof setTimeout> | null = null;
+    const scheduleFeedRefresh = () => {
+      if (debounceId) clearTimeout(debounceId);
+      debounceId = setTimeout(() => {
+        void loadPosts();
+      }, 250);
+    };
+
     const channel = supabase
       .channel(`discussions-feed:${currentUser.id}`)
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "discussion_posts" },
-        () => loadPosts()
+        scheduleFeedRefresh
       )
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "discussion_votes" },
-        () => loadPosts()
+        scheduleFeedRefresh
       )
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "discussion_comments" },
-        () => loadPosts()
+        scheduleFeedRefresh
       )
       .subscribe();
 
     return () => {
+      if (debounceId) clearTimeout(debounceId);
       supabase.removeChannel(channel);
     };
   }, [currentUser.id, loadPosts]);
 
   const loadCommentsForPost = useCallback(
-    async (postId: string) => {
-      setLoadingComments(true);
+    async (postId: string, showSpinner = false) => {
+      if (showSpinner) setLoadingComments(true);
       const supabase = createClient();
       const { data } = await supabase
         .from("discussion_comments")
@@ -156,12 +176,12 @@ export function DiscussionScreen({ currentUser }: DiscussionScreenProps) {
         (data as DiscussionCommentRow[]) ?? []
       ).map((c) => ({
         ...c,
-        author: profilesById.get(c.author_id) ?? null,
+        author: profilesByIdRef.current.get(c.author_id) ?? null,
       }));
       setComments(enriched);
-      setLoadingComments(false);
+      if (showSpinner) setLoadingComments(false);
     },
-    [profilesById]
+    []
   );
 
   useEffect(() => {
@@ -170,9 +190,17 @@ export function DiscussionScreen({ currentUser }: DiscussionScreenProps) {
       return;
     }
 
-    loadCommentsForPost(selectedPostId);
+    void loadCommentsForPost(selectedPostId, true);
 
     const supabase = createClient();
+    let debounceId: ReturnType<typeof setTimeout> | null = null;
+    const scheduleCommentsRefresh = () => {
+      if (debounceId) clearTimeout(debounceId);
+      debounceId = setTimeout(() => {
+        void loadCommentsForPost(selectedPostId, false);
+      }, 150);
+    };
+
     const channel = supabase
       .channel(`discussion-comments:${selectedPostId}`)
       .on(
@@ -183,11 +211,12 @@ export function DiscussionScreen({ currentUser }: DiscussionScreenProps) {
           table: "discussion_comments",
           filter: `post_id=eq.${selectedPostId}`,
         },
-        () => loadCommentsForPost(selectedPostId)
+        scheduleCommentsRefresh
       )
       .subscribe();
 
     return () => {
+      if (debounceId) clearTimeout(debounceId);
       supabase.removeChannel(channel);
     };
   }, [selectedPostId, loadCommentsForPost]);
@@ -220,14 +249,17 @@ export function DiscussionScreen({ currentUser }: DiscussionScreenProps) {
     );
 
     const supabase = createClient();
+    let voteError: unknown = null;
+
     if (nextVote === 0) {
-      await supabase
+      const { error } = await supabase
         .from("discussion_votes")
         .delete()
         .eq("post_id", post.id)
         .eq("user_id", currentUser.id);
+      voteError = error;
     } else {
-      await supabase.from("discussion_votes").upsert(
+      const { error } = await supabase.from("discussion_votes").upsert(
         {
           post_id: post.id,
           user_id: currentUser.id,
@@ -235,6 +267,12 @@ export function DiscussionScreen({ currentUser }: DiscussionScreenProps) {
         },
         { onConflict: "post_id,user_id" }
       );
+      voteError = error;
+    }
+
+    if (voteError) {
+      // Roll back optimistic state if the network/DB write failed
+      void loadPosts();
     }
   };
 
@@ -246,6 +284,19 @@ export function DiscussionScreen({ currentUser }: DiscussionScreenProps) {
       .delete()
       .eq("id", post.id);
     if (!error) {
+      if (post.image_url) {
+        const marker = "/storage/v1/object/public/discussion-images/";
+        const idx = post.image_url.indexOf(marker);
+        if (idx !== -1) {
+          const storagePath = decodeURIComponent(
+            post.image_url.slice(idx + marker.length)
+          );
+          await supabase.storage
+            .from("discussion-images")
+            .remove([storagePath])
+            .catch(() => {});
+        }
+      }
       setSelectedPostId(null);
       await loadPosts();
     }
@@ -270,7 +321,7 @@ export function DiscussionScreen({ currentUser }: DiscussionScreenProps) {
       if (error) {
         setCommentDraft(trimmed);
       } else {
-        await Promise.all([loadCommentsForPost(selectedPostId), loadPosts()]);
+        await loadCommentsForPost(selectedPostId, false);
       }
     } finally {
       setSendingComment(false);
@@ -286,14 +337,13 @@ export function DiscussionScreen({ currentUser }: DiscussionScreenProps) {
       .delete()
       .eq("id", commentId);
     if (!error) {
-      await Promise.all([loadCommentsForPost(selectedPostId), loadPosts()]);
+      await loadCommentsForPost(selectedPostId, false);
     }
   };
 
   const handlePickImage = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (imagePreview) URL.revokeObjectURL(imagePreview);
     setImageFile(file);
     setImagePreview(URL.createObjectURL(file));
   };
@@ -301,7 +351,6 @@ export function DiscussionScreen({ currentUser }: DiscussionScreenProps) {
   const clearCreateForm = () => {
     setTitle("");
     setBody("");
-    if (imagePreview) URL.revokeObjectURL(imagePreview);
     setImageFile(null);
     setImagePreview(null);
     setCreateError(null);
@@ -763,7 +812,6 @@ export function DiscussionScreen({ currentUser }: DiscussionScreenProps) {
                     <button
                       type="button"
                       onClick={() => {
-                        URL.revokeObjectURL(imagePreview);
                         setImagePreview(null);
                         setImageFile(null);
                         if (fileRef.current) fileRef.current.value = "";
