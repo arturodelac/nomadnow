@@ -438,22 +438,26 @@ export function DiscussionScreen({ currentUser }: DiscussionScreenProps) {
         <div className="flex-1 bg-white rounded-t-[28px] flex flex-col min-h-0 overflow-hidden">
           <div className="flex-1 overflow-y-auto px-5 pt-5 pb-4 space-y-4">
             {/* Author Row */}
-            <div className="flex items-center gap-3">
-              <Avatar
-                avatarUrl={selectedPost.author?.avatar_url ?? null}
-                displayName={selectedPost.author?.display_name ?? "?"}
-                username={selectedPost.author?.username}
-                size="sm"
-              />
-              <div className="flex-1 min-w-0">
-                <p className="font-sans text-sm font-bold uppercase tracking-wide text-neutral-900 leading-none truncate">
-                  {selectedPost.author?.display_name ?? "Resident"}
-                </p>
-                <p className="text-[11px] text-neutral-500">
-                  @{selectedPost.author?.username ?? "user"} ·{" "}
-                  {formatShortTime(selectedPost.created_at, locale)}
-                </p>
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <Avatar
+                  avatarUrl={selectedPost.author?.avatar_url ?? null}
+                  displayName={selectedPost.author?.display_name ?? "?"}
+                  username={selectedPost.author?.username}
+                  size="sm"
+                />
+                <div className="min-w-0">
+                  <p className="font-sans text-sm font-bold text-neutral-900 leading-tight truncate">
+                    {selectedPost.author?.display_name ?? "Resident"}
+                  </p>
+                  <p className="text-xs text-neutral-400 leading-tight mt-0.5 truncate">
+                    @{selectedPost.author?.username ?? "user"}
+                  </p>
+                </div>
               </div>
+              <span className="text-xs text-neutral-400 shrink-0 pt-0.5">
+                {formatShortTime(selectedPost.created_at, locale)}
+              </span>
             </div>
 
             {/* Post Content */}
@@ -648,25 +652,27 @@ export function DiscussionScreen({ currentUser }: DiscussionScreenProps) {
                 className="rounded-3xl border border-neutral-200/80 bg-white shadow-xs p-4 space-y-3 hover:border-[#435A66]/50 transition-colors cursor-pointer"
               >
                 {/* Author Header */}
-                <div className="flex items-center gap-2.5">
-                  <Avatar
-                    avatarUrl={post.author?.avatar_url ?? null}
-                    displayName={post.author?.display_name ?? "?"}
-                    username={post.author?.username}
-                    size="sm"
-                    className="!w-8 !h-8 !text-xs"
-                  />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-xs font-bold text-neutral-900 truncate">
-                      {post.author?.display_name ?? "Resident"}{" "}
-                      <span className="font-normal text-neutral-400">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <Avatar
+                      avatarUrl={post.author?.avatar_url ?? null}
+                      displayName={post.author?.display_name ?? "?"}
+                      username={post.author?.username}
+                      size="sm"
+                      className="!w-9 !h-9 !text-xs"
+                    />
+                    <div className="min-w-0">
+                      <p className="font-sans text-sm font-bold text-neutral-900 leading-tight truncate">
+                        {post.author?.display_name ?? "Resident"}
+                      </p>
+                      <p className="text-xs text-neutral-400 leading-tight mt-0.5 truncate">
                         @{post.author?.username ?? "user"}
-                      </span>
-                    </p>
-                    <p className="text-[11px] text-neutral-400">
-                      {formatShortTime(post.created_at, locale)}
-                    </p>
+                      </p>
+                    </div>
                   </div>
+                  <span className="text-xs text-neutral-400 shrink-0 pt-0.5">
+                    {formatShortTime(post.created_at, locale)}
+                  </span>
                 </div>
 
                 {/* Title + Body */}
