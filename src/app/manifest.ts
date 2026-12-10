@@ -4,7 +4,8 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "NomadNow",
     short_name: "NomadNow",
-    description: "Connect with neighbors in the Nomad building / Conecta con vecinos del edificio Nomad",
+    description:
+      "Connect with neighbors in the Nomad building / Conecta con vecinos del edificio Nomad",
     start_url: "/",
     display: "standalone",
     orientation: "portrait",
@@ -12,15 +13,21 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#4A82A0",
     icons: [
       {
-        src: "/icon.svg",
-        sizes: "any",
-        type: "image/svg+xml",
+        src: "/icon-192.png",
+        sizes: "192x192",
+        type: "image/png",
         purpose: "any",
       },
       {
-        src: "/icon.svg",
-        sizes: "any",
-        type: "image/svg+xml",
+        src: "/icon-512.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: "/icon-512.png",
+        sizes: "512x512",
+        type: "image/png",
         purpose: "maskable",
       },
     ],
