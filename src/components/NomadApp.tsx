@@ -287,9 +287,13 @@ export function NomadApp() {
     };
   }, [loadSessionAndProfile, resetSignedOutState]);
 
+  const profileId = profile?.id ?? null;
+  const profileStatus = profile?.status ?? null;
+  const profileRole = profile?.role ?? null;
+
   // Keep Chats & Admin nav badges live across every tab
   useEffect(() => {
-    if (!profile || profile.status !== "approved") return;
+    if (!profileId || profileStatus !== "approved" || !profileRole) return;
 
     const supabase = createClient();
     let debounceId: ReturnType<typeof setTimeout> | null = null;
@@ -297,12 +301,12 @@ export function NomadApp() {
     const scheduleBadgeRefresh = () => {
       if (debounceId) clearTimeout(debounceId);
       debounceId = setTimeout(() => {
-        void refreshBadgeCounts(profile.id, profile.role);
+        void refreshBadgeCounts(profileId, profileRole);
       }, 250);
     };
 
     const channel = supabase
-      .channel(`nav-badges:${profile.id}`)
+      .channel(`nav-badges:${profileId}`)
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "messages" },
@@ -315,11 +319,16 @@ export function NomadApp() {
       )
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "event_participants" },
+        {
+          event: "*",
+          schema: "public",
+          table: "event_participants",
+          filter: `user_id=eq.${profileId}`,
+        },
         scheduleBadgeRefresh
       );
 
-    if (profile.role === "admin") {
+    if (profileRole === "admin") {
       channel.on(
         "postgres_changes",
         { event: "*", schema: "public", table: "profiles" },
@@ -333,7 +342,7 @@ export function NomadApp() {
       if (debounceId) clearTimeout(debounceId);
       supabase.removeChannel(channel);
     };
-  }, [profile, refreshBadgeCounts]);
+  }, [profileId, profileStatus, profileRole, refreshBadgeCounts]);
 
   const handleSignOut = async () => {
     const supabase = createClient();
