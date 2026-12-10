@@ -153,29 +153,27 @@ export function ProfileScreen({
           <p className="text-[11px] font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-2">
             {t.profile.cardPreview}
           </p>
-          <div className="rounded-[24px] overflow-hidden border border-[#CFD5D9] dark:border-white/10 shadow-sm bg-[#ECEFF1] dark:bg-[#2C3034]">
-            <div className="px-4 py-2.5 flex items-center justify-between bg-[#ECEFF1] dark:bg-[#2C3034]">
-              <span className="font-sans text-xl font-bold uppercase tracking-wide text-[#222222] dark:text-white truncate">
-                {displayName || profile.display_name}
-              </span>
-              <span className="text-xs font-medium text-neutral-500 dark:text-neutral-400">
-                @{profile.username}
-              </span>
-            </div>
-            <div className="relative aspect-[4/4.2] w-full bg-[#D5DADF] dark:bg-[#32363B]">
+          <div className="rounded-[24px] overflow-hidden border border-[#CFD5D9] dark:border-white/10 shadow-sm bg-[#D5DADF] dark:bg-[#32363B]">
+            <div className="relative aspect-[4/4.6] w-full">
               <Avatar
                 avatarUrl={avatarUrl}
                 displayName={displayName || profile.display_name}
                 username={profile.username}
                 size="card"
               />
-              {bio.trim() && (
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/55 to-transparent px-4 pt-8 pb-3">
-                  <p className="text-white text-xs leading-snug line-clamp-3">
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-4 pt-16 pb-4">
+                <p className="font-sans text-xl font-bold uppercase tracking-wide text-white leading-tight truncate drop-shadow-xs">
+                  {displayName || profile.display_name}
+                </p>
+                <p className="text-xs font-medium text-white/75 truncate drop-shadow-xs">
+                  @{profile.username}
+                </p>
+                {bio.trim() && (
+                  <p className="mt-1.5 text-xs text-white/90 leading-snug line-clamp-4 drop-shadow-xs">
                     {bio}
                   </p>
-                </div>
-              )}
+                )}
+              </div>
             </div>
           </div>
         </div>

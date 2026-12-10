@@ -210,7 +210,7 @@ export function DiscoverScreen({
               <div className="absolute inset-0 rounded-[28px] bg-[#E2E6E8]/85 dark:bg-[#2C3034]/85 scale-[0.96] translate-y-2.5 overflow-hidden pointer-events-none shadow-md" />
             )}
 
-            {/* Active Card matching mockup layout */}
+            {/* Active Card matching full-bleed mockup layout */}
             <div
               key={currentCard.id}
               onPointerDown={onPointerDown}
@@ -224,77 +224,72 @@ export function DiscoverScreen({
                     ? "none"
                     : "transform 220ms cubic-bezier(0.22, 1, 0.36, 1)",
               }}
-              className="absolute inset-0 rounded-[28px] bg-[#E2E6E8] dark:bg-[#2C3034] shadow-xl overflow-hidden flex flex-col touch-pan-y select-none"
+              className="absolute inset-0 rounded-[28px] bg-[#D5DADF] dark:bg-[#32363B] shadow-xl overflow-hidden touch-pan-y select-none"
             >
-              {/* Top name header */}
-              <div className="px-5 py-3.5 bg-[#E2E6E8] dark:bg-[#2C3034] flex items-baseline justify-between gap-2 shrink-0">
-                <h2 className="font-sans text-2xl font-bold uppercase tracking-wide text-[#222222] dark:text-white leading-none truncate">
-                  {currentCard.display_name}
-                </h2>
-                <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400 shrink-0">
-                  @{currentCard.username}
-                </span>
-              </div>
+              {/* Full-bleed Photo / Placeholder */}
+              <Avatar
+                avatarUrl={currentCard.avatar_url}
+                displayName={currentCard.display_name}
+                username={currentCard.username}
+                size="card"
+              />
 
-              {/* Photo / Placeholder + Bio overlay */}
-              <div className="relative flex-1 min-h-0 bg-[#D5DADF] dark:bg-[#32363B] overflow-hidden">
-                <Avatar
-                  avatarUrl={currentCard.avatar_url}
-                  displayName={currentCard.display_name}
-                  username={currentCard.username}
-                  size="card"
-                />
+              {/* Swipe Stamp Feedback */}
+              {dragX > 35 && (
+                <div
+                  style={{ opacity: Math.min(1, dragX / 110) }}
+                  className="absolute top-5 left-5 px-4 py-1.5 rounded-xl border-4 border-[#4BA572] bg-[#4BA572]/20 text-white font-condensed text-2xl font-extrabold uppercase tracking-wider -rotate-12"
+                >
+                  {t.discover.connect}
+                </div>
+              )}
+              {dragX < -35 && (
+                <div
+                  style={{ opacity: Math.min(1, Math.abs(dragX) / 110) }}
+                  className="absolute top-5 right-5 px-4 py-1.5 rounded-xl border-4 border-[#A82337] bg-[#A82337]/20 text-white font-condensed text-2xl font-extrabold uppercase tracking-wider rotate-12"
+                >
+                  {t.discover.pass}
+                </div>
+              )}
 
-                {/* Swipe Stamp Feedback */}
-                {dragX > 35 && (
-                  <div
-                    style={{ opacity: Math.min(1, dragX / 110) }}
-                    className="absolute top-5 left-5 px-4 py-1.5 rounded-xl border-4 border-[#4BA572] bg-[#4BA572]/20 text-white font-condensed text-2xl font-extrabold uppercase tracking-wider -rotate-12"
-                  >
-                    {t.discover.connect}
-                  </div>
-                )}
-                {dragX < -35 && (
-                  <div
-                    style={{ opacity: Math.min(1, Math.abs(dragX) / 110) }}
-                    className="absolute top-5 right-5 px-4 py-1.5 rounded-xl border-4 border-[#A82337] bg-[#A82337]/20 text-white font-condensed text-2xl font-extrabold uppercase tracking-wider rotate-12"
-                  >
-                    {t.discover.pass}
-                  </div>
-                )}
-
-                {/* Bio strip when present */}
-                {currentCard.bio?.trim() && (
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/55 to-transparent px-5 pt-10 pb-4">
-                    <p className="text-white text-sm leading-snug font-medium drop-shadow-xs">
+              {/* Bottom overlay: Name & Bio on left, circular Pass / Connect buttons on bottom-right */}
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-4 pt-20 pb-4 flex items-end justify-between gap-3 pointer-events-none">
+                <div className="flex-1 min-w-0 pb-0.5">
+                  <h2 className="font-sans text-[22px] font-bold uppercase tracking-wide text-white leading-tight truncate drop-shadow-xs">
+                    {currentCard.display_name}
+                  </h2>
+                  <p className="text-xs font-medium text-white/75 truncate drop-shadow-xs">
+                    @{currentCard.username}
+                  </p>
+                  {currentCard.bio?.trim() && (
+                    <p className="mt-1.5 text-[13px] text-white/90 leading-snug font-medium line-clamp-4 drop-shadow-xs">
                       {currentCard.bio}
                     </p>
-                  </div>
-                )}
-              </div>
+                  )}
+                </div>
 
-              {/* Split Red / Green Bottom Bar matching mockup */}
-              <div className="grid grid-cols-2 h-16 shrink-0">
-                <button
-                  type="button"
-                  disabled={submitting}
-                  onPointerDown={(e) => e.stopPropagation()}
-                  onClick={() => handleAction("pass")}
-                  aria-label={t.discover.pass}
-                  className="bg-[#A82337] hover:bg-[#8E1C2E] active:brightness-90 text-white flex items-center justify-center transition-colors cursor-pointer"
-                >
-                  <X className="w-7 h-7 stroke-[2.8] opacity-90" />
-                </button>
-                <button
-                  type="button"
-                  disabled={submitting}
-                  onPointerDown={(e) => e.stopPropagation()}
-                  onClick={() => handleAction("like")}
-                  aria-label={t.discover.connect}
-                  className="bg-[#4BA572] hover:bg-[#3D8C5F] active:brightness-90 text-white flex items-center justify-center transition-colors cursor-pointer"
-                >
-                  <Check className="w-7 h-7 stroke-[2.8] opacity-90" />
-                </button>
+                <div className="flex items-center gap-2.5 shrink-0">
+                  <button
+                    type="button"
+                    disabled={submitting}
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onClick={() => handleAction("pass")}
+                    aria-label={t.discover.pass}
+                    className="pointer-events-auto w-[52px] h-[52px] rounded-full bg-[#F4F6F7]/95 dark:bg-[#E2E6E8]/95 hover:bg-white text-[#435A66] shadow-[0_6px_20px_rgba(0,0,0,0.24)] border border-black/[0.06] flex items-center justify-center active:scale-95 disabled:opacity-50 transition-all cursor-pointer"
+                  >
+                    <X className="w-6 h-6 stroke-[3]" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={submitting}
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onClick={() => handleAction("like")}
+                    aria-label={t.discover.connect}
+                    className="pointer-events-auto w-[52px] h-[52px] rounded-full bg-[#F4F6F7]/95 dark:bg-[#E2E6E8]/95 hover:bg-white text-[#435A66] shadow-[0_6px_20px_rgba(0,0,0,0.24)] border border-black/[0.06] flex items-center justify-center active:scale-95 disabled:opacity-50 transition-all cursor-pointer"
+                  >
+                    <Check className="w-6 h-6 stroke-[3]" />
+                  </button>
+                </div>
               </div>
             </div>
           </div>
