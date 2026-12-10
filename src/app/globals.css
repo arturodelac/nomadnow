@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme inline {
   --color-nomad-blue: #435a66;
   --color-nomad-blue-dark: #354852;
@@ -19,6 +21,11 @@
   --nomad-blue: #435a66;
   --nomad-red: #a82337;
   --nomad-green: #4ba572;
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
 }
 
 html,
@@ -28,6 +35,10 @@ body {
   color: #111827;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
+}
+
+html.dark body {
+  color: #f3f4f6;
 }
 
 @media (max-width: 640px) {
@@ -45,6 +56,17 @@ body {
       #ffffff 100%
     );
     overflow: hidden;
+  }
+
+  html.dark {
+    background-color: #232629;
+    background-image: linear-gradient(
+      to bottom,
+      #435a66 0%,
+      #435a66 45%,
+      #232629 45%,
+      #232629 100%
+    );
   }
 
   body {

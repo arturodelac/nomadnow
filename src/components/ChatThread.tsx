@@ -196,7 +196,7 @@ export function ChatThread({
         </button>
 
         {menuOpen && (
-          <div className="absolute right-4 top-16 z-40 bg-white text-neutral-800 rounded-2xl shadow-xl border border-neutral-100 p-1.5 min-w-[170px]">
+          <div className="absolute right-4 top-16 z-40 bg-white dark:bg-[#2C3034] text-neutral-800 dark:text-neutral-100 rounded-2xl shadow-xl border border-neutral-100 dark:border-white/10 p-1.5 min-w-[170px]">
             <button
               type="button"
               disabled={blocking}
@@ -204,7 +204,7 @@ export function ChatThread({
                 setMenuOpen(false);
                 handleBlock();
               }}
-              className="w-full px-3 py-2.5 rounded-xl text-left text-xs font-semibold text-[#A82337] hover:bg-[#A82337]/10 flex items-center gap-2 cursor-pointer"
+              className="w-full px-3 py-2.5 rounded-xl text-left text-xs font-semibold text-[#A82337] dark:text-[#f07587] hover:bg-[#A82337]/10 dark:hover:bg-[#A82337]/20 flex items-center gap-2 cursor-pointer"
             >
               <Ban className="w-4 h-4" />
               {t.chats.blockUser}
@@ -213,11 +213,11 @@ export function ChatThread({
         )}
       </header>
 
-      {/* Rounded White Chat Sheet */}
-      <div className="flex-1 bg-white rounded-t-[28px] flex flex-col min-h-0 overflow-hidden">
+      {/* Rounded Chat Sheet */}
+      <div className="flex-1 bg-white dark:bg-[#232629] rounded-t-[28px] flex flex-col min-h-0 overflow-hidden">
         {/* Peer bio snippet if present */}
         {peer.bio?.trim() && (
-          <div className="px-5 py-2.5 bg-neutral-50 border-b border-neutral-100 text-[11px] text-neutral-500 truncate">
+          <div className="px-5 py-2.5 bg-neutral-50 dark:bg-[#2C3034] border-b border-neutral-100 dark:border-white/10 text-[11px] text-neutral-500 dark:text-neutral-400 truncate">
             {peer.bio}
           </div>
         )}
@@ -226,7 +226,7 @@ export function ChatThread({
         <div className="flex-1 overflow-y-auto px-4 py-4 space-y-2.5">
           {loading ? (
             <div className="h-full flex items-center justify-center">
-              <Loader2 className="w-6 h-6 animate-spin text-[#435A66]" />
+              <Loader2 className="w-6 h-6 animate-spin text-[#435A66] dark:text-[#8FB4C7]" />
             </div>
           ) : messages.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center px-6 text-neutral-400">
@@ -237,7 +237,7 @@ export function ChatThread({
                 size="lg"
                 className="mb-3"
               />
-              <p className="text-sm font-medium text-neutral-500">
+              <p className="text-sm font-medium text-neutral-500 dark:text-neutral-400">
                 {t.chats.sayHello}
               </p>
             </div>
@@ -253,7 +253,7 @@ export function ChatThread({
                     className={`max-w-[78%] px-3.5 py-2.5 rounded-2xl text-sm leading-snug break-words ${
                       mine
                         ? "bg-[#435A66] text-white rounded-br-md"
-                        : "bg-neutral-100 text-neutral-900 rounded-bl-md"
+                        : "bg-neutral-100 dark:bg-[#32363B] text-neutral-900 dark:text-neutral-100 rounded-bl-md"
                     }`}
                   >
                     <p>{msg.body}</p>
@@ -273,7 +273,7 @@ export function ChatThread({
         </div>
 
         {sendError && (
-          <div className="px-4 py-2 bg-[#A82337]/10 text-[#A82337] text-xs font-semibold text-center">
+          <div className="px-4 py-2 bg-[#A82337]/10 dark:bg-[#A82337]/25 text-[#A82337] dark:text-[#f07587] text-xs font-semibold text-center">
             {sendError}
           </div>
         )}
@@ -281,7 +281,7 @@ export function ChatThread({
         {/* Composer */}
         <form
           onSubmit={handleSend}
-          className="px-3.5 pt-2.5 safe-bottom border-t border-neutral-100 bg-white flex items-center gap-2 shrink-0"
+          className="px-3.5 pt-2.5 safe-bottom border-t border-neutral-100 dark:border-white/10 bg-white dark:bg-[#232629] flex items-center gap-2 shrink-0"
         >
           <input
             type="text"
@@ -289,7 +289,7 @@ export function ChatThread({
             onChange={(e) => setDraft(e.target.value)}
             placeholder={t.chats.typeMessage}
             maxLength={2000}
-            className="flex-1 px-4 py-3 rounded-full bg-neutral-100 text-[16px] sm:text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#435A66]"
+            className="flex-1 px-4 py-3 rounded-full bg-neutral-100 dark:bg-[#32363B] text-[16px] sm:text-sm text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#435A66] dark:focus:ring-[#8FB4C7]"
           />
           <button
             type="submit"

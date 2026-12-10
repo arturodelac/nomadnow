@@ -112,6 +112,10 @@ export interface Messages {
     skippedSubtitle: string;
     resetSkippedBtn: string;
     resetSkippedDone: string;
+    appearance: string;
+    themeSystem: string;
+    themeLight: string;
+    themeDark: string;
     language: string;
     installTitle: string;
     installHint: string;

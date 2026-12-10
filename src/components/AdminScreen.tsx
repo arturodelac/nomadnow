@@ -155,16 +155,16 @@ export function AdminScreen({
         </div>
       </header>
 
-      <div className="flex-1 bg-white rounded-t-[28px] px-5 pt-5 pb-4 overflow-y-auto flex flex-col min-h-0">
+      <div className="flex-1 bg-white dark:bg-[#232629] rounded-t-[28px] px-5 pt-5 pb-4 overflow-y-auto flex flex-col min-h-0">
         {/* Sub-tabs */}
-        <div className="flex rounded-full bg-neutral-100 p-1 mb-4 shrink-0">
+        <div className="flex rounded-full bg-neutral-100 dark:bg-[#2C3034] p-1 mb-4 shrink-0">
           <button
             type="button"
             onClick={() => setSubTab("pending")}
             className={`flex-1 py-2 rounded-full text-xs font-bold uppercase tracking-wide transition-all cursor-pointer ${
               subTab === "pending"
                 ? "bg-[#435A66] text-white"
-                : "text-neutral-600"
+                : "text-neutral-600 dark:text-neutral-400"
             }`}
           >
             {t.admin.pendingTab} ({pendingList.length})
@@ -175,7 +175,7 @@ export function AdminScreen({
             className={`flex-1 py-2 rounded-full text-xs font-bold uppercase tracking-wide transition-all cursor-pointer ${
               subTab === "residents"
                 ? "bg-[#435A66] text-white"
-                : "text-neutral-600"
+                : "text-neutral-600 dark:text-neutral-400"
             }`}
           >
             {t.admin.residentsTab} ({residents.length})
@@ -184,7 +184,7 @@ export function AdminScreen({
 
         {loading ? (
           <div className="flex-1 flex items-center justify-center">
-            <Loader2 className="w-6 h-6 animate-spin text-[#435A66]" />
+            <Loader2 className="w-6 h-6 animate-spin text-[#435A66] dark:text-[#8FB4C7]" />
           </div>
         ) : subTab === "pending" ? (
           pendingList.length === 0 ? (
@@ -196,7 +196,7 @@ export function AdminScreen({
               {pendingList.map((r) => (
                 <div
                   key={r.id}
-                  className="p-4 rounded-2xl bg-neutral-50 border border-neutral-100 space-y-3"
+                  className="p-4 rounded-2xl bg-neutral-50 dark:bg-[#2C3034] border border-neutral-100 dark:border-white/10 space-y-3"
                 >
                   <div className="flex items-start gap-3">
                     <Avatar
@@ -207,16 +207,16 @@ export function AdminScreen({
                     />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-2">
-                        <p className="font-sans text-base font-bold uppercase tracking-wide text-neutral-900 truncate">
+                        <p className="font-sans text-base font-bold uppercase tracking-wide text-neutral-900 dark:text-white truncate">
                           {r.display_name}
                         </p>
                         <span className="px-2.5 py-0.5 rounded-full bg-[#435A66] text-white text-xs font-bold shrink-0">
                           {t.admin.unitBadge} {r.apartment_number}
                         </span>
                       </div>
-                      <p className="text-xs text-neutral-500">@{r.username}</p>
+                      <p className="text-xs text-neutral-500 dark:text-neutral-400">@{r.username}</p>
                       {r.bio && (
-                        <p className="mt-1.5 text-xs text-neutral-600 leading-snug">
+                        <p className="mt-1.5 text-xs text-neutral-600 dark:text-neutral-300 leading-snug">
                           {r.bio}
                         </p>
                       )}
@@ -228,7 +228,7 @@ export function AdminScreen({
                       type="button"
                       disabled={busyId === r.id}
                       onClick={() => updateStatus(r.id, "rejected")}
-                      className="py-2.5 rounded-xl bg-[#A82337]/12 hover:bg-[#A82337] text-[#A82337] hover:text-white text-xs font-bold uppercase tracking-wide flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                      className="py-2.5 rounded-xl bg-[#A82337]/12 dark:bg-[#A82337]/25 hover:bg-[#A82337] text-[#A82337] dark:text-[#f07587] hover:text-white text-xs font-bold uppercase tracking-wide flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                     >
                       <X className="w-4 h-4" />
                       {t.admin.reject}
@@ -256,7 +256,7 @@ export function AdminScreen({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t.admin.searchResidents}
-                className="w-full pl-10 pr-4 py-2.5 rounded-full bg-neutral-100 text-xs text-neutral-800 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#435A66]"
+                className="w-full pl-10 pr-4 py-2.5 rounded-full bg-neutral-100 dark:bg-[#32363B] text-[16px] sm:text-xs text-neutral-800 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#435A66] dark:focus:ring-[#8FB4C7]"
               />
             </div>
 
@@ -268,7 +268,7 @@ export function AdminScreen({
               filteredResidents.map((r) => (
                 <div
                   key={r.id}
-                  className="p-3.5 rounded-2xl bg-neutral-50 border border-neutral-100 flex items-center gap-3"
+                  className="p-3.5 rounded-2xl bg-neutral-50 dark:bg-[#2C3034] border border-neutral-100 dark:border-white/10 flex items-center gap-3"
                 >
                   <Avatar
                     avatarUrl={r.avatar_url}
@@ -278,24 +278,24 @@ export function AdminScreen({
                   />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <p className="font-sans text-sm font-bold uppercase tracking-wide text-neutral-900 truncate">
+                      <p className="font-sans text-sm font-bold uppercase tracking-wide text-neutral-900 dark:text-white truncate">
                         {r.display_name}
                       </p>
                       {r.role === "admin" && (
-                        <span className="px-1.5 py-0.5 rounded bg-black text-white text-[10px] font-bold uppercase">
+                        <span className="px-1.5 py-0.5 rounded bg-black dark:bg-[#997F46] text-white text-[10px] font-bold uppercase">
                           {t.admin.adminBadge}
                         </span>
                       )}
                     </div>
-                    <p className="text-[11px] text-neutral-500 truncate">
+                    <p className="text-[11px] text-neutral-500 dark:text-neutral-400 truncate">
                       @{r.username} · {t.admin.unitBadge} {r.apartment_number} ·{" "}
                       <span
                         className={
                           r.status === "approved"
-                            ? "text-[#4BA572] font-semibold"
+                            ? "text-[#4BA572] dark:text-[#6fd19a] font-semibold"
                             : r.status === "rejected"
-                              ? "text-[#A82337] font-semibold"
-                              : "text-amber-600 font-semibold"
+                              ? "text-[#A82337] dark:text-[#f07587] font-semibold"
+                              : "text-amber-600 dark:text-amber-400 font-semibold"
                         }
                       >
                         {r.status === "approved"
@@ -317,7 +317,7 @@ export function AdminScreen({
                           setResetMessage(null);
                         }}
                         title={t.admin.resetPassword}
-                        className="p-2 rounded-xl bg-white border border-neutral-200 text-neutral-600 hover:text-[#435A66] cursor-pointer"
+                        className="p-2 rounded-xl bg-white dark:bg-[#232629] border border-neutral-200 dark:border-white/10 text-neutral-600 dark:text-neutral-300 hover:text-[#435A66] dark:hover:text-[#8FB4C7] cursor-pointer"
                       >
                         <KeyRound className="w-3.5 h-3.5" />
                       </button>
@@ -337,7 +337,7 @@ export function AdminScreen({
                           disabled={busyId === r.id}
                           onClick={() => updateStatus(r.id, "rejected")}
                           title={t.admin.reject}
-                          className="p-2 rounded-xl bg-[#A82337]/12 text-[#A82337] hover:bg-[#A82337] hover:text-white cursor-pointer"
+                          className="p-2 rounded-xl bg-[#A82337]/12 dark:bg-[#A82337]/25 text-[#A82337] dark:text-[#f07587] hover:bg-[#A82337] hover:text-white cursor-pointer"
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
@@ -353,23 +353,23 @@ export function AdminScreen({
 
       {/* Password Reset Modal */}
       {resetTarget && (
-        <div className="absolute inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-5">
-          <div className="w-full max-w-sm bg-white rounded-3xl p-5 shadow-xl space-y-4">
+        <div className="absolute inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-5">
+          <div className="w-full max-w-sm bg-white dark:bg-[#2C3034] rounded-3xl p-5 shadow-xl space-y-4 border border-transparent dark:border-white/10">
             <div className="flex items-center justify-between">
-              <h3 className="font-condensed text-2xl font-extrabold uppercase text-neutral-900">
+              <h3 className="font-sans text-lg font-bold uppercase tracking-wide text-neutral-900 dark:text-white">
                 {t.admin.resetPassword}
               </h3>
               <button
                 type="button"
                 onClick={() => setResetTarget(null)}
-                className="p-1 text-neutral-400 hover:text-neutral-700 cursor-pointer"
+                className="p-1 text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <p className="text-xs text-neutral-600">
+            <p className="text-xs text-neutral-600 dark:text-neutral-400">
               {t.admin.resetPasswordPrompt}{" "}
-              <span className="font-bold text-neutral-900">
+              <span className="font-bold text-neutral-900 dark:text-white">
                 @{resetTarget.username}
               </span>
               :
@@ -382,10 +382,10 @@ export function AdminScreen({
                 value={tempPassword}
                 onChange={(e) => setTempPassword(e.target.value)}
                 placeholder={t.admin.newTempPassword}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-neutral-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#435A66]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-neutral-100 dark:bg-[#232629] text-neutral-900 dark:text-white placeholder:text-neutral-400 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#435A66] dark:focus:ring-[#8FB4C7]"
               />
               {resetMessage && (
-                <p className="text-xs font-semibold text-[#435A66]">
+                <p className="text-xs font-semibold text-[#435A66] dark:text-[#8FB4C7]">
                   {resetMessage}
                 </p>
               )}
@@ -400,7 +400,7 @@ export function AdminScreen({
                 <button
                   type="button"
                   onClick={() => setResetTarget(null)}
-                  className="px-4 py-2.5 rounded-xl bg-neutral-100 text-neutral-600 text-xs font-bold uppercase cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl bg-neutral-100 dark:bg-[#232629] text-neutral-600 dark:text-neutral-300 text-xs font-bold uppercase cursor-pointer"
                 >
                   {t.common.close}
                 </button>

@@ -283,23 +283,23 @@ export function ChatsScreen({
         </div>
       </header>
 
-      {/* Rounded White Sheet matching mockup 1 */}
-      <div className="flex-1 bg-white rounded-t-[28px] px-5 pt-5 pb-4 overflow-y-auto flex flex-col min-h-0">
+      {/* Rounded Sheet matching mockup 1 */}
+      <div className="flex-1 bg-white dark:bg-[#232629] rounded-t-[28px] px-5 pt-5 pb-4 overflow-y-auto flex flex-col min-h-0">
         {/* Gray Pill Search Bar matching mockup 1 */}
         <div className="relative mb-5 shrink-0">
-          <Search className="w-4 h-4 text-neutral-500 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-neutral-500 dark:text-neutral-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t.chats.searchPlaceholder}
-            className="w-full pl-11 pr-10 py-3.5 rounded-full bg-[#D4D4D4] text-neutral-900 placeholder:text-neutral-600/80 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#435A66]"
+            className="w-full pl-11 pr-10 py-3.5 rounded-full bg-[#D4D4D4] dark:bg-[#32363B] text-neutral-900 dark:text-white placeholder:text-neutral-600/80 dark:placeholder:text-neutral-400 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#435A66] dark:focus:ring-[#8FB4C7]"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery("")}
-              className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-neutral-600 hover:bg-black/10 cursor-pointer"
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-neutral-600 dark:text-neutral-300 hover:bg-black/10 dark:hover:bg-white/10 cursor-pointer"
               aria-label="Clear search"
             >
               <X className="w-4 h-4" />
@@ -311,14 +311,14 @@ export function ChatsScreen({
 
         {loading ? (
           <div className="flex-1 flex items-center justify-center">
-            <Loader2 className="w-6 h-6 animate-spin text-[#435A66]" />
+            <Loader2 className="w-6 h-6 animate-spin text-[#435A66] dark:text-[#8FB4C7]" />
           </div>
         ) : !trimmed && !hasAnyInboxItems ? (
           <div className="flex-1 flex flex-col items-center justify-center text-center px-6">
-            <p className="font-sans text-lg font-bold uppercase tracking-wide text-neutral-800">
+            <p className="font-sans text-lg font-bold uppercase tracking-wide text-neutral-800 dark:text-neutral-100">
               {t.chats.emptyTitle}
             </p>
-            <p className="mt-1.5 text-sm text-neutral-500 max-w-[260px]">
+            <p className="mt-1.5 text-sm text-neutral-500 dark:text-neutral-400 max-w-[260px]">
               {t.chats.emptySubtitle}
             </p>
           </div>
@@ -346,16 +346,16 @@ export function ChatsScreen({
                       key={ev.id}
                       type="button"
                       onClick={() => onOpenEventChat(ev)}
-                      className="w-full py-3 px-1.5 rounded-2xl hover:bg-neutral-50 active:bg-neutral-100 flex items-center gap-3.5 text-left transition-colors cursor-pointer"
+                      className="w-full py-3 px-1.5 rounded-2xl hover:bg-neutral-50 dark:hover:bg-white/5 active:bg-neutral-100 dark:active:bg-white/10 flex items-center gap-3.5 text-left transition-colors cursor-pointer"
                     >
                       {ev.image_url ? (
                         <img
                           src={ev.image_url}
                           alt={ev.title}
-                          className="w-[52px] h-[52px] rounded-full object-cover shrink-0 bg-neutral-100"
+                          className="w-[52px] h-[52px] rounded-full object-cover shrink-0 bg-neutral-100 dark:bg-[#32363B]"
                         />
                       ) : (
-                        <div className="w-[52px] h-[52px] rounded-full bg-[#435A66]/15 text-[#435A66] flex items-center justify-center shrink-0">
+                        <div className="w-[52px] h-[52px] rounded-full bg-[#435A66]/15 dark:bg-[#8FB4C7]/15 text-[#435A66] dark:text-[#8FB4C7] flex items-center justify-center shrink-0">
                           <Calendar className="w-5 h-5" />
                         </div>
                       )}
@@ -364,10 +364,10 @@ export function ChatsScreen({
                         {/* Top row: Name + unread badge aligned */}
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-1.5 min-w-0">
-                            <span className="text-[16px] font-bold tracking-tight text-[#222222] leading-tight truncate">
+                            <span className="text-[16px] font-bold tracking-tight text-[#222222] dark:text-white leading-tight truncate">
                               {ev.title}
                             </span>
-                            <span className="px-1.5 py-0.5 rounded bg-[#435A66]/12 text-[#435A66] text-[10px] font-bold uppercase shrink-0">
+                            <span className="px-1.5 py-0.5 rounded bg-[#435A66]/12 dark:bg-[#8FB4C7]/15 text-[#435A66] dark:text-[#8FB4C7] text-[10px] font-bold uppercase shrink-0">
                               {t.chats.eventBadge}
                             </span>
                           </div>
@@ -422,7 +422,7 @@ export function ChatsScreen({
                       key={c.id}
                       type="button"
                       onClick={() => onOpenChat(c.id, c.peer)}
-                      className="w-full py-3 px-1.5 rounded-2xl hover:bg-neutral-50 active:bg-neutral-100 flex items-center gap-3.5 text-left transition-colors cursor-pointer"
+                      className="w-full py-3 px-1.5 rounded-2xl hover:bg-neutral-50 dark:hover:bg-white/5 active:bg-neutral-100 dark:active:bg-white/10 flex items-center gap-3.5 text-left transition-colors cursor-pointer"
                     >
                       <Avatar
                         avatarUrl={c.peer.avatar_url}
@@ -432,9 +432,9 @@ export function ChatsScreen({
                         className="!w-[52px] !h-[52px]"
                       />
                       <div className="flex-1 min-w-0 space-y-1">
-                        {/* Top row: Thicker Lato name + circular unread badge aligned */}
+                        {/* Top row: Bold Inter name + circular unread badge aligned */}
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[16px] font-bold tracking-tight text-[#222222] leading-tight truncate">
+                          <span className="text-[16px] font-bold tracking-tight text-[#222222] dark:text-white leading-tight truncate">
                             {c.peer.display_name}
                           </span>
                           {c.unreadCount > 0 && (
@@ -472,7 +472,7 @@ export function ChatsScreen({
                     type="button"
                     disabled={openingId === neighbor.id}
                     onClick={() => handleStartDm(neighbor)}
-                    className="w-full py-3 px-1.5 rounded-2xl hover:bg-neutral-50 active:bg-neutral-100 flex items-center gap-3.5 text-left transition-colors cursor-pointer"
+                    className="w-full py-3 px-1.5 rounded-2xl hover:bg-neutral-50 dark:hover:bg-white/5 active:bg-neutral-100 dark:active:bg-white/10 flex items-center gap-3.5 text-left transition-colors cursor-pointer"
                   >
                     <Avatar
                       avatarUrl={neighbor.avatar_url}
@@ -482,7 +482,7 @@ export function ChatsScreen({
                       className="!w-[52px] !h-[52px]"
                     />
                     <div className="flex-1 min-w-0 space-y-0.5">
-                      <p className="text-[16px] font-bold tracking-tight text-[#222222] leading-tight truncate">
+                      <p className="text-[16px] font-bold tracking-tight text-[#222222] dark:text-white leading-tight truncate">
                         {neighbor.display_name}
                       </p>
                       <p className="text-[13px] text-neutral-400 truncate">
@@ -490,7 +490,7 @@ export function ChatsScreen({
                         {neighbor.bio ? ` · ${neighbor.bio}` : ""}
                       </p>
                     </div>
-                    <span className="px-3 py-1.5 rounded-full bg-[#435A66]/12 text-[#435A66] text-[11px] font-bold flex items-center gap-1 shrink-0">
+                    <span className="px-3 py-1.5 rounded-full bg-[#435A66]/12 dark:bg-[#8FB4C7]/15 text-[#435A66] dark:text-[#8FB4C7] text-[11px] font-bold flex items-center gap-1 shrink-0">
                       {openingId === neighbor.id ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
                       ) : (

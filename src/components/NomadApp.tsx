@@ -372,11 +372,11 @@ export function NomadApp() {
             <span className="text-[#997F46]">NOW</span>
           </h1>
         </header>
-        <div className="flex-1 bg-white text-neutral-800 rounded-t-[28px] p-6 space-y-4">
-          <h2 className="font-condensed text-2xl font-extrabold uppercase text-[#A82337]">
+        <div className="flex-1 bg-white dark:bg-[#232629] text-neutral-800 dark:text-neutral-100 rounded-t-[28px] p-6 space-y-4">
+          <h2 className="font-condensed text-2xl font-extrabold uppercase text-[#A82337] dark:text-[#f07587]">
             Profile Load Error
           </h2>
-          <p className="text-sm text-neutral-700 bg-neutral-100 p-3.5 rounded-2xl break-words">
+          <p className="text-sm text-neutral-700 dark:text-neutral-200 bg-neutral-100 dark:bg-[#2C3034] p-3.5 rounded-2xl break-words">
             {loadError}
           </p>
           <div className="flex gap-2">
@@ -390,7 +390,7 @@ export function NomadApp() {
             <button
               type="button"
               onClick={handleSignOut}
-              className="flex-1 py-3 rounded-2xl bg-neutral-100 text-neutral-700 text-sm font-bold cursor-pointer"
+              className="flex-1 py-3 rounded-2xl bg-neutral-100 dark:bg-[#2C3034] text-neutral-700 dark:text-neutral-200 text-sm font-bold cursor-pointer"
             >
               Sign out
             </button>

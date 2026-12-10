@@ -114,6 +114,10 @@ export const es: Messages = {
     skippedSubtitle: "Vuelve a mostrar en NomadNow a los vecinos que pasaste con el botón rojo.",
     resetSkippedBtn: "Restablecer perfiles omitidos",
     resetSkippedDone: "¡Listo! Ya puedes verlos de nuevo en NomadNow.",
+    appearance: "Apariencia",
+    themeSystem: "Auto",
+    themeLight: "Claro",
+    themeDark: "Oscuro",
     language: "Idioma",
     installTitle: "Instalar como app",
     installHint:

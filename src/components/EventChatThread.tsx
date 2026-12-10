@@ -258,10 +258,10 @@ export function EventChatThread({
         </button>
       </header>
 
-      {/* Rounded White Chat Sheet */}
-      <div className="flex-1 bg-white rounded-t-[28px] flex flex-col min-h-0 overflow-hidden relative">
+      {/* Rounded Chat Sheet */}
+      <div className="flex-1 bg-white dark:bg-[#232629] rounded-t-[28px] flex flex-col min-h-0 overflow-hidden relative">
         {/* Date strip */}
-        <div className="px-5 py-2 bg-neutral-50 border-b border-neutral-100 text-[11px] text-neutral-500 flex items-center justify-between gap-2 shrink-0">
+        <div className="px-5 py-2 bg-neutral-50 dark:bg-[#2C3034] border-b border-neutral-100 dark:border-white/10 text-[11px] text-neutral-500 dark:text-neutral-400 flex items-center justify-between gap-2 shrink-0">
           <span className="truncate">
             {formatEventDateTime(event.starts_at, locale)} · {event.location}
           </span>
@@ -274,7 +274,7 @@ export function EventChatThread({
 
         {/* Brief toast when toggling mute bell */}
         {muteToast && (
-          <div className="absolute top-12 left-1/2 -translate-x-1/2 z-30 px-3.5 py-1.5 rounded-full bg-neutral-900/90 text-white text-xs font-semibold shadow-md whitespace-nowrap">
+          <div className="absolute top-12 left-1/2 -translate-x-1/2 z-30 px-3.5 py-1.5 rounded-full bg-neutral-900/90 dark:bg-black/90 text-white text-xs font-semibold shadow-md whitespace-nowrap">
             {muteToast}
           </div>
         )}
@@ -283,14 +283,14 @@ export function EventChatThread({
         <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3">
           {loading ? (
             <div className="h-full flex items-center justify-center">
-              <Loader2 className="w-6 h-6 animate-spin text-[#435A66]" />
+              <Loader2 className="w-6 h-6 animate-spin text-[#435A66] dark:text-[#8FB4C7]" />
             </div>
           ) : messages.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center px-6 text-neutral-400">
-              <div className="w-14 h-14 rounded-full bg-[#435A66]/12 text-[#435A66] flex items-center justify-center mb-3">
+              <div className="w-14 h-14 rounded-full bg-[#435A66]/12 dark:bg-[#8FB4C7]/15 text-[#435A66] dark:text-[#8FB4C7] flex items-center justify-center mb-3">
                 <Calendar className="w-7 h-7" />
               </div>
-              <p className="text-sm font-medium text-neutral-500 max-w-[240px]">
+              <p className="text-sm font-medium text-neutral-500 dark:text-neutral-400 max-w-[240px]">
                 {t.events.sayHelloGroup}
               </p>
             </div>
@@ -319,11 +319,11 @@ export function EventChatThread({
                     className={`max-w-[78%] px-3.5 py-2 rounded-2xl text-sm leading-snug break-words ${
                       mine
                         ? "bg-[#435A66] text-white rounded-br-md"
-                        : "bg-neutral-100 text-neutral-900 rounded-bl-md"
+                        : "bg-neutral-100 dark:bg-[#32363B] text-neutral-900 dark:text-neutral-100 rounded-bl-md"
                     }`}
                   >
                     {!mine && sender && (
-                      <p className="text-[11px] font-bold text-[#435A66] mb-0.5">
+                      <p className="text-[11px] font-bold text-[#435A66] dark:text-[#8FB4C7] mb-0.5">
                         {sender.display_name}
                       </p>
                     )}
@@ -344,7 +344,7 @@ export function EventChatThread({
         </div>
 
         {sendError && (
-          <div className="px-4 py-2 bg-[#A82337]/10 text-[#A82337] text-xs font-semibold text-center">
+          <div className="px-4 py-2 bg-[#A82337]/10 dark:bg-[#A82337]/25 text-[#A82337] dark:text-[#f07587] text-xs font-semibold text-center">
             {sendError}
           </div>
         )}
@@ -352,7 +352,7 @@ export function EventChatThread({
         {/* Composer */}
         <form
           onSubmit={handleSend}
-          className="px-3.5 pt-2.5 safe-bottom border-t border-neutral-100 bg-white flex items-center gap-2 shrink-0"
+          className="px-3.5 pt-2.5 safe-bottom border-t border-neutral-100 dark:border-white/10 bg-white dark:bg-[#232629] flex items-center gap-2 shrink-0"
         >
           <input
             type="text"
@@ -360,7 +360,7 @@ export function EventChatThread({
             onChange={(e) => setDraft(e.target.value)}
             placeholder={t.chats.typeMessage}
             maxLength={2000}
-            className="flex-1 px-4 py-3 rounded-full bg-neutral-100 text-[16px] sm:text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#435A66]"
+            className="flex-1 px-4 py-3 rounded-full bg-neutral-100 dark:bg-[#32363B] text-[16px] sm:text-sm text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#435A66] dark:focus:ring-[#8FB4C7]"
           />
           <button
             type="submit"

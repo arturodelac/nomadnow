@@ -62,9 +62,9 @@ export function BottomNav({
 
   return (
     <nav
-      className={`bg-white px-1.5 pt-2.5 safe-bottom shrink-0 border-t border-neutral-100 ${
+      className={`bg-white dark:bg-[#232629] px-1.5 pt-2.5 safe-bottom shrink-0 border-t border-neutral-100 dark:border-white/10 ${
         isBlueAbove
-          ? "rounded-t-[28px] shadow-[0_-6px_24px_rgba(0,0,0,0.08)]"
+          ? "rounded-t-[28px] shadow-[0_-6px_24px_rgba(0,0,0,0.08)] dark:shadow-[0_-6px_24px_rgba(0,0,0,0.35)]"
           : ""
       }`}
     >
@@ -81,8 +81,8 @@ export function BottomNav({
                 compact ? "px-1" : "px-2"
               } py-1.5 rounded-2xl transition-all cursor-pointer min-w-0 ${
                 active
-                  ? "text-[#435A66]"
-                  : "text-neutral-400 hover:text-neutral-600"
+                  ? "text-[#435A66] dark:text-[#8FB4C7]"
+                  : "text-neutral-400 dark:text-neutral-500 hover:text-neutral-600 dark:hover:text-neutral-300"
               }`}
             >
               <div className="relative">
@@ -103,7 +103,9 @@ export function BottomNav({
                 className={`${
                   compact ? "text-[10px]" : "text-[11px]"
                 } font-semibold tracking-tight truncate ${
-                  active ? "text-[#435A66]" : "text-neutral-400"
+                  active
+                    ? "text-[#435A66] dark:text-[#8FB4C7]"
+                    : "text-neutral-400 dark:text-neutral-500"
                 }`}
               >
                 {item.label}

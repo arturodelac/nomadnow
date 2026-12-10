@@ -17,19 +17,19 @@ export function SetupNotice() {
         <LanguageToggle variant="dark" />
       </header>
 
-      <div className="flex-1 bg-white text-neutral-800 rounded-t-[28px] p-6 overflow-y-auto">
-        <div className="w-12 h-12 rounded-2xl bg-[#435A66]/15 text-[#435A66] flex items-center justify-center mb-4">
+      <div className="flex-1 bg-white dark:bg-[#232629] text-neutral-800 dark:text-neutral-200 rounded-t-[28px] p-6 overflow-y-auto">
+        <div className="w-12 h-12 rounded-2xl bg-[#435A66]/15 dark:bg-[#8FB4C7]/15 text-[#435A66] dark:text-[#8FB4C7] flex items-center justify-center mb-4">
           <Database className="w-6 h-6" />
         </div>
-        <h2 className="font-condensed text-3xl font-extrabold uppercase tracking-tight text-neutral-900">
+        <h2 className="font-condensed text-3xl font-extrabold uppercase tracking-tight text-neutral-900 dark:text-white">
           {t.setup.title}
         </h2>
-        <p className="mt-2 text-sm text-neutral-600">{t.setup.subtitle}</p>
+        <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400">{t.setup.subtitle}</p>
 
-        <ol className="mt-6 space-y-3 text-sm text-neutral-700">
-          <li className="p-3.5 rounded-2xl bg-neutral-100">{t.setup.step1}</li>
-          <li className="p-3.5 rounded-2xl bg-neutral-100">{t.setup.step2}</li>
-          <li className="p-3.5 rounded-2xl bg-neutral-100">{t.setup.step3}</li>
+        <ol className="mt-6 space-y-3 text-sm text-neutral-700 dark:text-neutral-200">
+          <li className="p-3.5 rounded-2xl bg-neutral-100 dark:bg-[#2C3034]">{t.setup.step1}</li>
+          <li className="p-3.5 rounded-2xl bg-neutral-100 dark:bg-[#2C3034]">{t.setup.step2}</li>
+          <li className="p-3.5 rounded-2xl bg-neutral-100 dark:bg-[#2C3034]">{t.setup.step3}</li>
         </ol>
       </div>
     </div>

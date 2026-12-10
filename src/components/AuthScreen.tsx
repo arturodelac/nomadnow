@@ -164,8 +164,8 @@ export function AuthScreen({
         </p>
       </header>
 
-      <div className="flex-1 bg-white rounded-t-[28px] px-5 pt-6 pb-8 overflow-y-auto">
-        <div className="flex rounded-full bg-neutral-100 p-1 mb-5">
+      <div className="flex-1 bg-white dark:bg-[#232629] rounded-t-[28px] px-5 pt-6 pb-8 overflow-y-auto">
+        <div className="flex rounded-full bg-neutral-100 dark:bg-[#2C3034] p-1 mb-5">
           <button
             type="button"
             onClick={() => {
@@ -175,7 +175,7 @@ export function AuthScreen({
             className={`flex-1 py-2 rounded-full text-sm font-semibold transition-all cursor-pointer ${
               mode === "signin"
                 ? "bg-[#435A66] text-white shadow-xs"
-                : "text-neutral-600"
+                : "text-neutral-600 dark:text-neutral-400"
             }`}
           >
             {t.auth.signIn}
@@ -189,7 +189,7 @@ export function AuthScreen({
             className={`flex-1 py-2 rounded-full text-sm font-semibold transition-all cursor-pointer ${
               mode === "signup"
                 ? "bg-[#435A66] text-white shadow-xs"
-                : "text-neutral-600"
+                : "text-neutral-600 dark:text-neutral-400"
             }`}
           >
             {t.auth.signUp}
@@ -199,7 +199,7 @@ export function AuthScreen({
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Username */}
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wide text-neutral-600 mb-1">
+            <label className="block text-xs font-bold uppercase tracking-wide text-neutral-600 dark:text-neutral-400 mb-1">
               {t.auth.username}
             </label>
             <div className="relative">
@@ -215,11 +215,11 @@ export function AuthScreen({
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder={t.auth.usernamePlaceholder}
-                className="w-full pl-8 pr-4 py-3 rounded-2xl bg-neutral-100 text-neutral-900 placeholder:text-neutral-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#435A66]"
+                className="w-full pl-8 pr-4 py-3 rounded-2xl bg-neutral-100 dark:bg-[#32363B] text-neutral-900 dark:text-white placeholder:text-neutral-400 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#435A66] dark:focus:ring-[#8FB4C7]"
               />
             </div>
             {mode === "signup" && (
-              <p className="mt-1 text-[11px] text-neutral-500">
+              <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">
                 {t.auth.usernameHint}
               </p>
             )}
@@ -227,7 +227,7 @@ export function AuthScreen({
 
           {/* Password */}
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wide text-neutral-600 mb-1">
+            <label className="block text-xs font-bold uppercase tracking-wide text-neutral-600 dark:text-neutral-400 mb-1">
               {t.auth.password}
             </label>
             <div className="relative">
@@ -241,12 +241,12 @@ export function AuthScreen({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder={t.auth.passwordPlaceholder}
-                className="w-full pl-4 pr-11 py-3 rounded-2xl bg-neutral-100 text-neutral-900 placeholder:text-neutral-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#435A66]"
+                className="w-full pl-4 pr-11 py-3 rounded-2xl bg-neutral-100 dark:bg-[#32363B] text-neutral-900 dark:text-white placeholder:text-neutral-400 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#435A66] dark:focus:ring-[#8FB4C7]"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600 p-1 cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 p-1 cursor-pointer"
                 aria-label="Toggle password visibility"
               >
                 {showPassword ? (
@@ -262,7 +262,7 @@ export function AuthScreen({
             <>
               {/* Display Name */}
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wide text-neutral-600 mb-1">
+                <label className="block text-xs font-bold uppercase tracking-wide text-neutral-600 dark:text-neutral-400 mb-1">
                   {t.auth.displayName}
                 </label>
                 <input
@@ -272,13 +272,13 @@ export function AuthScreen({
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   placeholder={t.auth.displayNamePlaceholder}
-                  className="w-full px-4 py-3 rounded-2xl bg-neutral-100 text-neutral-900 placeholder:text-neutral-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#435A66]"
+                  className="w-full px-4 py-3 rounded-2xl bg-neutral-100 dark:bg-[#32363B] text-neutral-900 dark:text-white placeholder:text-neutral-400 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#435A66] dark:focus:ring-[#8FB4C7]"
                 />
               </div>
 
               {/* Apartment Number (Private to Admin) */}
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wide text-neutral-600 mb-1">
+                <label className="block text-xs font-bold uppercase tracking-wide text-neutral-600 dark:text-neutral-400 mb-1">
                   {t.auth.apartmentNumber}
                 </label>
                 <input
@@ -288,9 +288,9 @@ export function AuthScreen({
                   value={apartmentNumber}
                   onChange={(e) => setApartmentNumber(e.target.value)}
                   placeholder={t.auth.apartmentPlaceholder}
-                  className="w-full px-4 py-3 rounded-2xl bg-neutral-100 text-neutral-900 placeholder:text-neutral-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#435A66]"
+                  className="w-full px-4 py-3 rounded-2xl bg-neutral-100 dark:bg-[#32363B] text-neutral-900 dark:text-white placeholder:text-neutral-400 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#435A66] dark:focus:ring-[#8FB4C7]"
                 />
-                <p className="mt-1 text-[11px] text-neutral-500">
+                <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">
                   {t.auth.apartmentHint}
                 </p>
               </div>
@@ -298,7 +298,7 @@ export function AuthScreen({
               {/* Bio (Optional) */}
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block text-xs font-bold uppercase tracking-wide text-neutral-600">
+                  <label className="block text-xs font-bold uppercase tracking-wide text-neutral-600 dark:text-neutral-400">
                     {t.auth.bio}
                   </label>
                   <span className="text-[11px] text-neutral-400">
@@ -311,13 +311,13 @@ export function AuthScreen({
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
                   placeholder={t.auth.bioPlaceholder}
-                  className="w-full px-4 py-3 rounded-2xl bg-neutral-100 text-neutral-900 placeholder:text-neutral-400 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-[#435A66]"
+                  className="w-full px-4 py-3 rounded-2xl bg-neutral-100 dark:bg-[#32363B] text-neutral-900 dark:text-white placeholder:text-neutral-400 text-[16px] sm:text-sm resize-none focus:outline-none focus:ring-2 focus:ring-[#435A66] dark:focus:ring-[#8FB4C7]"
                 />
               </div>
 
               {/* Optional Photo */}
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wide text-neutral-600 mb-1.5">
+                <label className="block text-xs font-bold uppercase tracking-wide text-neutral-600 dark:text-neutral-400 mb-1.5">
                   {t.auth.photoOptional}
                 </label>
                 <input
@@ -329,7 +329,7 @@ export function AuthScreen({
                 />
                 <div className="flex items-center gap-3">
                   {photoPreview ? (
-                    <div className="relative w-16 h-16 rounded-2xl overflow-hidden shrink-0 border border-neutral-200">
+                    <div className="relative w-16 h-16 rounded-2xl overflow-hidden shrink-0 border border-neutral-200 dark:border-white/10">
                       <img
                         src={photoPreview}
                         alt="Preview"
@@ -347,16 +347,16 @@ export function AuthScreen({
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="w-16 h-16 rounded-2xl bg-neutral-100 border-2 border-dashed border-neutral-300 flex items-center justify-center text-neutral-400 hover:border-[#435A66] hover:text-[#435A66] transition-colors shrink-0 cursor-pointer"
+                      className="w-16 h-16 rounded-2xl bg-neutral-100 dark:bg-[#32363B] border-2 border-dashed border-neutral-300 dark:border-white/15 flex items-center justify-center text-neutral-400 hover:border-[#435A66] dark:hover:border-[#8FB4C7] hover:text-[#435A66] dark:hover:text-[#8FB4C7] transition-colors shrink-0 cursor-pointer"
                     >
                       <Camera className="w-6 h-6" />
                     </button>
                   )}
-                  <div className="text-xs text-neutral-500">
+                  <div className="text-xs text-neutral-500 dark:text-neutral-400">
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="font-semibold text-[#435A66] hover:underline cursor-pointer"
+                      className="font-semibold text-[#435A66] dark:text-[#8FB4C7] hover:underline cursor-pointer"
                     >
                       {photoPreview ? t.auth.photoChange : t.auth.photoPick}
                     </button>
@@ -368,7 +368,7 @@ export function AuthScreen({
           )}
 
           {error && (
-            <div className="p-3 rounded-2xl bg-[#A82337]/10 text-[#A82337] text-xs font-semibold">
+            <div className="p-3 rounded-2xl bg-[#A82337]/10 dark:bg-[#A82337]/20 text-[#A82337] dark:text-[#f07587] text-xs font-semibold">
               {error}
             </div>
           )}
@@ -383,7 +383,7 @@ export function AuthScreen({
           </button>
 
           {mode === "signin" && (
-            <p className="text-center text-xs text-neutral-500 pt-1">
+            <p className="text-center text-xs text-neutral-500 dark:text-neutral-400 pt-1">
               {t.auth.forgotPasswordNote}
             </p>
           )}

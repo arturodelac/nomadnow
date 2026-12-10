@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo_Black, Barlow_Condensed, Inter, Lato } from "next/font/google";
 import { MobileViewportShell } from "@/components/MobileViewportShell";
+import { ThemeProvider } from "@/components/ThemeProvider";
 import { I18nProvider } from "@/i18n/I18nProvider";
 import "./globals.css";
 
@@ -59,6 +60,8 @@ export const viewport: Viewport = {
   themeColor: "#435A66",
 };
 
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('nomadnow_theme')||'system';var d=t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);}catch(e){}})();`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -67,13 +70,19 @@ export default function RootLayout({
   return (
     <html
       lang="es"
+      suppressHydrationWarning
       className={`${inter.variable} ${lato.variable} ${archivoBlack.variable} ${barlowCondensed.variable}`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="font-sans antialiased">
         <div className="hidden ios-status-bar-cap" aria-hidden="true" />
-        <I18nProvider>
-          <MobileViewportShell>{children}</MobileViewportShell>
-        </I18nProvider>
+        <ThemeProvider>
+          <I18nProvider>
+            <MobileViewportShell>{children}</MobileViewportShell>
+          </I18nProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

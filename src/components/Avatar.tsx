@@ -63,7 +63,7 @@ export function Avatar({
       <img
         src={avatarUrl}
         alt={displayName}
-        className={`${dims} rounded-full object-cover object-top shrink-0 bg-neutral-200 ${className}`}
+        className={`${dims} rounded-full object-cover object-top shrink-0 bg-neutral-200 dark:bg-[#32363B] ${className}`}
       />
     );
   }

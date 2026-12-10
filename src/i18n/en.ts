@@ -114,6 +114,10 @@ export const en: Messages = {
     skippedSubtitle: "Bring back neighbors you passed on in NomadNow.",
     resetSkippedBtn: "Reset skipped profiles",
     resetSkippedDone: "Done! Skipped neighbors are back in your Discover deck.",
+    appearance: "Appearance",
+    themeSystem: "Auto",
+    themeLight: "Light",
+    themeDark: "Dark",
     language: "Language",
     installTitle: "Install as an app",
     installHint:

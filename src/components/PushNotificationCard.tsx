@@ -73,9 +73,9 @@ export function PushNotificationCard({
   if (variant === "banner") {
     if (dismissed || state !== "unsubscribed") return null;
     return (
-      <div className="mb-4 p-3 rounded-2xl bg-[#435A66]/10 border border-[#435A66]/20 flex items-center gap-2.5 shrink-0">
-        <Bell className="w-4 h-4 text-[#435A66] shrink-0" />
-        <p className="text-xs text-neutral-700 flex-1 leading-snug">
+      <div className="mb-4 p-3 rounded-2xl bg-[#435A66]/10 dark:bg-[#8FB4C7]/12 border border-[#435A66]/20 dark:border-[#8FB4C7]/20 flex items-center gap-2.5 shrink-0">
+        <Bell className="w-4 h-4 text-[#435A66] dark:text-[#8FB4C7] shrink-0" />
+        <p className="text-xs text-neutral-700 dark:text-neutral-200 flex-1 leading-snug">
           {t.notifications.chatsPrompt}
         </p>
         <button
@@ -92,7 +92,7 @@ export function PushNotificationCard({
             setDismissed(true);
             window.localStorage.setItem(DISMISS_KEY, "1");
           }}
-          className="p-1 text-neutral-400 hover:text-neutral-600 cursor-pointer"
+          className="p-1 text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 cursor-pointer"
           aria-label={t.common.close}
         >
           <X className="w-3.5 h-3.5" />
@@ -138,22 +138,22 @@ export function PushNotificationCard({
 
   // Profile screen full settings card
   return (
-    <div className="p-4 rounded-2xl bg-neutral-50 border border-neutral-100 space-y-2.5">
+    <div className="p-4 rounded-2xl bg-neutral-50 dark:bg-[#2C3034] border border-neutral-100 dark:border-white/10 space-y-2.5">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Bell className="w-4 h-4 text-[#435A66]" />
-          <p className="text-sm font-bold text-neutral-900">
+          <Bell className="w-4 h-4 text-[#435A66] dark:text-[#8FB4C7]" />
+          <p className="text-sm font-bold text-neutral-900 dark:text-neutral-100">
             {t.notifications.title}
           </p>
         </div>
         {state === "subscribed" && (
-          <span className="px-2 py-0.5 rounded-full bg-[#4BA572]/15 text-[#2d7a4f] text-[11px] font-bold">
+          <span className="px-2 py-0.5 rounded-full bg-[#4BA572]/15 text-[#2d7a4f] dark:text-[#6fd19a] text-[11px] font-bold">
             {t.notifications.enabledBadge}
           </span>
         )}
       </div>
 
-      <p className="text-xs text-neutral-500 leading-relaxed">
+      <p className="text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed">
         {state === "ios-needs-install"
           ? t.notifications.iosInstallHint
           : state === "denied"
@@ -164,7 +164,7 @@ export function PushNotificationCard({
       </p>
 
       {error && (
-        <p className="text-xs font-semibold text-[#A82337] break-words">
+        <p className="text-xs font-semibold text-[#A82337] dark:text-[#f07587] break-words">
           {error}
         </p>
       )}
@@ -190,7 +190,7 @@ export function PushNotificationCard({
           type="button"
           disabled={busy}
           onClick={handleDisable}
-          className="w-full py-2.5 rounded-xl bg-white border border-neutral-200 hover:border-[#A82337] text-neutral-700 hover:text-[#A82337] text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
+          className="w-full py-2.5 rounded-xl bg-white dark:bg-[#232629] border border-neutral-200 dark:border-white/10 hover:border-[#A82337] text-neutral-700 dark:text-neutral-200 hover:text-[#A82337] dark:hover:text-[#f07587] text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
         >
           {busy ? (
             <Loader2 className="w-3.5 h-3.5 animate-spin" />

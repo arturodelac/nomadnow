@@ -6,8 +6,11 @@ import {
   Check,
   Loader2,
   LogOut,
+  Monitor,
+  Moon,
   RotateCcw,
   Smartphone,
+  Sun,
   Trash2,
 } from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -17,6 +20,7 @@ import type { Profile } from "@/lib/types";
 import { Avatar } from "./Avatar";
 import { LanguageToggle } from "./LanguageToggle";
 import { PushNotificationCard } from "./PushNotificationCard";
+import { useTheme, type ThemePreference } from "./ThemeProvider";
 
 interface ProfileScreenProps {
   profile: Profile;
@@ -32,6 +36,7 @@ export function ProfileScreen({
   onSignOut,
 }: ProfileScreenProps) {
   const { t } = useI18n();
+  const { theme, setTheme } = useTheme();
   const [displayName, setDisplayName] = useState(profile.display_name);
   const [bio, setBio] = useState(profile.bio);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(profile.avatar_url);
@@ -142,22 +147,22 @@ export function ProfileScreen({
         </div>
       </header>
 
-      <div className="flex-1 bg-white rounded-t-[28px] px-5 pt-5 pb-6 overflow-y-auto space-y-5">
+      <div className="flex-1 bg-white dark:bg-[#232629] rounded-t-[28px] px-5 pt-5 pb-6 overflow-y-auto space-y-5">
         {/* Mini Card Preview */}
         <div>
           <p className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 mb-2">
             {t.profile.cardPreview}
           </p>
-          <div className="rounded-[24px] overflow-hidden border border-neutral-200 shadow-sm bg-white">
-            <div className="px-4 py-2.5 flex items-center justify-between bg-white">
-              <span className="font-sans text-xl font-bold uppercase tracking-wide text-black truncate">
+          <div className="rounded-[24px] overflow-hidden border border-neutral-200 dark:border-white/10 shadow-sm bg-white dark:bg-[#2C3034]">
+            <div className="px-4 py-2.5 flex items-center justify-between bg-white dark:bg-[#2C3034]">
+              <span className="font-sans text-xl font-bold uppercase tracking-wide text-black dark:text-white truncate">
                 {displayName || profile.display_name}
               </span>
               <span className="text-xs font-medium text-neutral-400">
                 @{profile.username}
               </span>
             </div>
-            <div className="relative aspect-[4/4.2] w-full bg-neutral-100">
+            <div className="relative aspect-[4/4.2] w-full bg-neutral-100 dark:bg-[#32363B]">
               <Avatar
                 avatarUrl={avatarUrl}
                 displayName={displayName || profile.display_name}
@@ -188,7 +193,7 @@ export function ProfileScreen({
             type="button"
             disabled={uploading}
             onClick={() => fileRef.current?.click()}
-            className="flex-1 py-2.5 px-3 rounded-xl bg-neutral-100 hover:bg-neutral-200/80 text-neutral-800 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+            className="flex-1 py-2.5 px-3 rounded-xl bg-neutral-100 dark:bg-[#32363B] hover:bg-neutral-200/80 dark:hover:bg-[#3B4046] text-neutral-800 dark:text-neutral-100 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
           >
             {uploading ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -202,7 +207,7 @@ export function ProfileScreen({
               type="button"
               disabled={uploading}
               onClick={handleRemovePhoto}
-              className="py-2.5 px-3 rounded-xl bg-neutral-100 hover:bg-[#A82337]/10 text-neutral-600 hover:text-[#A82337] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+              className="py-2.5 px-3 rounded-xl bg-neutral-100 dark:bg-[#32363B] hover:bg-[#A82337]/10 dark:hover:bg-[#A82337]/25 text-neutral-600 dark:text-neutral-300 hover:text-[#A82337] dark:hover:text-[#f07587] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
             >
               <Trash2 className="w-4 h-4" />
               {t.profile.removePhoto}
@@ -213,7 +218,7 @@ export function ProfileScreen({
         {/* Name + Bio Form */}
         <form onSubmit={handleSave} className="space-y-3.5">
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wide text-neutral-500 mb-1">
+            <label className="block text-xs font-bold uppercase tracking-wide text-neutral-500 dark:text-neutral-400 mb-1">
               {t.profile.displayName}
             </label>
             <input
@@ -222,13 +227,13 @@ export function ProfileScreen({
               maxLength={50}
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
-              className="w-full px-4 py-3 rounded-2xl bg-neutral-100 text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-[#435A66]"
+              className="w-full px-4 py-3 rounded-2xl bg-neutral-100 dark:bg-[#32363B] text-[16px] sm:text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#435A66] dark:focus:ring-[#8FB4C7]"
             />
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label className="block text-xs font-bold uppercase tracking-wide text-neutral-500">
+              <label className="block text-xs font-bold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
                 {t.profile.bio}
               </label>
               <span className="text-[11px] text-neutral-400">
@@ -241,12 +246,12 @@ export function ProfileScreen({
               value={bio}
               onChange={(e) => setBio(e.target.value)}
               placeholder={t.profile.bioPlaceholder}
-              className="w-full px-4 py-3 rounded-2xl bg-neutral-100 text-sm text-neutral-900 placeholder:text-neutral-400 resize-none focus:outline-none focus:ring-2 focus:ring-[#435A66]"
+              className="w-full px-4 py-3 rounded-2xl bg-neutral-100 dark:bg-[#32363B] text-[16px] sm:text-sm text-neutral-900 dark:text-white placeholder:text-neutral-400 resize-none focus:outline-none focus:ring-2 focus:ring-[#435A66] dark:focus:ring-[#8FB4C7]"
             />
           </div>
 
           {error && (
-            <p className="text-xs font-semibold text-[#A82337]">{error}</p>
+            <p className="text-xs font-semibold text-[#A82337] dark:text-[#f07587]">{error}</p>
           )}
 
           <button
@@ -263,22 +268,60 @@ export function ProfileScreen({
           </button>
         </form>
 
+        {/* Appearance (System / Light / Dark) */}
+        <div className="p-4 rounded-2xl bg-neutral-50 dark:bg-[#2C3034] border border-neutral-100 dark:border-white/10 space-y-2.5">
+          <p className="text-sm font-bold text-neutral-900 dark:text-neutral-100">
+            {t.profile.appearance}
+          </p>
+          <div className="grid grid-cols-3 rounded-xl bg-neutral-200/70 dark:bg-[#232629] p-1 gap-1">
+            {(
+              [
+                { id: "system", label: t.profile.themeSystem, icon: Monitor },
+                { id: "light", label: t.profile.themeLight, icon: Sun },
+                { id: "dark", label: t.profile.themeDark, icon: Moon },
+              ] as {
+                id: ThemePreference;
+                label: string;
+                icon: React.ComponentType<{ className?: string }>;
+              }[]
+            ).map((opt) => {
+              const Icon = opt.icon;
+              const active = theme === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setTheme(opt.id)}
+                  className={`py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                    active
+                      ? "bg-white dark:bg-[#435A66] text-neutral-900 dark:text-white shadow-xs"
+                      : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200"
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         {/* Push Notifications */}
         <PushNotificationCard userId={profile.id} variant="profile" />
 
         {/* Reset Skipped Profiles */}
-        <div className="p-4 rounded-2xl bg-neutral-50 border border-neutral-100 space-y-2.5">
-          <p className="text-sm font-bold text-neutral-900">
+        <div className="p-4 rounded-2xl bg-neutral-50 dark:bg-[#2C3034] border border-neutral-100 dark:border-white/10 space-y-2.5">
+          <p className="text-sm font-bold text-neutral-900 dark:text-neutral-100">
             {t.profile.skippedTitle}
           </p>
-          <p className="text-xs text-neutral-500 leading-relaxed">
+          <p className="text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed">
             {t.profile.skippedSubtitle}
           </p>
           <button
             type="button"
             disabled={resetting}
             onClick={handleResetSkipped}
-            className="w-full py-2.5 rounded-xl bg-white border border-neutral-200 hover:border-[#435A66] text-neutral-800 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full py-2.5 rounded-xl bg-white dark:bg-[#232629] border border-neutral-200 dark:border-white/10 hover:border-[#435A66] dark:hover:border-[#8FB4C7] text-neutral-800 dark:text-neutral-100 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
           >
             <RotateCcw
               className={`w-3.5 h-3.5 ${resetting ? "animate-spin" : ""}`}
@@ -286,20 +329,20 @@ export function ProfileScreen({
             {resetting ? t.discover.resetting : t.profile.resetSkippedBtn}
           </button>
           {resetDone && (
-            <p className="text-xs font-semibold text-[#4BA572]">
+            <p className="text-xs font-semibold text-[#4BA572] dark:text-[#6fd19a]">
               {t.profile.resetSkippedDone}
             </p>
           )}
         </div>
 
         {/* PWA Install Tip */}
-        <div className="p-4 rounded-2xl bg-[#435A66]/8 border border-[#435A66]/15 flex items-start gap-3">
-          <Smartphone className="w-5 h-5 text-[#435A66] shrink-0 mt-0.5" />
+        <div className="p-4 rounded-2xl bg-[#435A66]/8 dark:bg-[#8FB4C7]/10 border border-[#435A66]/15 dark:border-[#8FB4C7]/20 flex items-start gap-3">
+          <Smartphone className="w-5 h-5 text-[#435A66] dark:text-[#8FB4C7] shrink-0 mt-0.5" />
           <div>
-            <p className="text-xs font-bold text-neutral-900">
+            <p className="text-xs font-bold text-neutral-900 dark:text-neutral-100">
               {t.profile.installTitle}
             </p>
-            <p className="text-[11px] text-neutral-600 mt-0.5 leading-relaxed">
+            <p className="text-[11px] text-neutral-600 dark:text-neutral-400 mt-0.5 leading-relaxed">
               {t.profile.installHint}
             </p>
           </div>
@@ -309,7 +352,7 @@ export function ProfileScreen({
         <button
           type="button"
           onClick={onSignOut}
-          className="w-full py-3 rounded-2xl border border-neutral-200 text-neutral-600 hover:bg-neutral-50 text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer"
+          className="w-full py-3 rounded-2xl border border-neutral-200 dark:border-white/10 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-[#2C3034] text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer"
         >
           <LogOut className="w-4 h-4" />
           {t.profile.signOut}
