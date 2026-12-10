@@ -420,7 +420,7 @@ export function DiscussionScreen({ currentUser }: DiscussionScreenProps) {
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
-          <h1 className="font-condensed text-2xl font-extrabold uppercase tracking-tight truncate flex-1">
+          <h1 className="font-sans text-lg font-bold uppercase tracking-wide truncate flex-1">
             {selectedPost.title}
           </h1>
           {canDeletePost && (
@@ -446,7 +446,7 @@ export function DiscussionScreen({ currentUser }: DiscussionScreenProps) {
                 size="sm"
               />
               <div className="flex-1 min-w-0">
-                <p className="font-condensed text-lg font-extrabold uppercase text-neutral-900 leading-none truncate">
+                <p className="font-sans text-sm font-bold uppercase tracking-wide text-neutral-900 leading-none truncate">
                   {selectedPost.author?.display_name ?? "Resident"}
                 </p>
                 <p className="text-[11px] text-neutral-500">
@@ -457,7 +457,7 @@ export function DiscussionScreen({ currentUser }: DiscussionScreenProps) {
             </div>
 
             {/* Post Content */}
-            <h2 className="font-condensed text-3xl font-extrabold uppercase tracking-tight text-neutral-900 leading-tight">
+            <h2 className="font-sans text-xl font-bold uppercase tracking-wide text-neutral-900 leading-snug">
               {selectedPost.title}
             </h2>
 
@@ -625,7 +625,7 @@ export function DiscussionScreen({ currentUser }: DiscussionScreenProps) {
             <div className="w-14 h-14 rounded-full bg-[#435A66]/12 text-[#435A66] flex items-center justify-center mb-3">
               <MessageSquare className="w-7 h-7" />
             </div>
-            <p className="font-condensed text-2xl font-extrabold uppercase text-neutral-800">
+            <p className="font-sans text-lg font-bold uppercase tracking-wide text-neutral-800">
               {t.discussions.emptyTitle}
             </p>
             <p className="mt-1.5 text-sm text-neutral-500 max-w-[260px]">
@@ -671,7 +671,7 @@ export function DiscussionScreen({ currentUser }: DiscussionScreenProps) {
 
                 {/* Title + Body */}
                 <div>
-                  <h2 className="font-condensed text-2xl font-extrabold uppercase tracking-tight text-neutral-900 leading-tight">
+                  <h2 className="font-sans text-[17px] font-bold uppercase tracking-wide text-neutral-900 leading-snug">
                     {post.title}
                   </h2>
                   {post.body && (
@@ -739,7 +739,7 @@ export function DiscussionScreen({ currentUser }: DiscussionScreenProps) {
         <div className="absolute inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
           <div className="w-full max-w-md bg-white rounded-t-[28px] sm:rounded-[28px] max-h-[90%] flex flex-col overflow-hidden shadow-2xl">
             <div className="px-5 py-4 border-b border-neutral-100 flex items-center justify-between shrink-0">
-              <h2 className="font-condensed text-2xl font-extrabold uppercase text-neutral-900">
+              <h2 className="font-sans text-lg font-bold uppercase tracking-wide text-neutral-900">
                 {t.discussions.createTitle}
               </h2>
               <button

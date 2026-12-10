@@ -183,7 +183,7 @@ export function DiscoverScreen({
             <div className="w-16 h-16 rounded-full bg-[#435A66]/12 text-[#435A66] flex items-center justify-center mb-4">
               <Sparkles className="w-8 h-8" />
             </div>
-            <h2 className="font-condensed text-3xl font-extrabold uppercase tracking-tight text-neutral-900">
+            <h2 className="font-sans text-xl font-bold uppercase tracking-wide text-neutral-900">
               {t.discover.emptyTitle}
             </h2>
             <p className="mt-2 text-sm text-neutral-500 max-w-[260px] leading-relaxed">
@@ -228,7 +228,7 @@ export function DiscoverScreen({
             >
               {/* White top name header */}
               <div className="px-5 py-3.5 bg-white flex items-baseline justify-between gap-2 shrink-0">
-                <h2 className="font-condensed text-[34px] font-extrabold uppercase tracking-tight text-black leading-none truncate">
+                <h2 className="font-sans text-2xl font-bold uppercase tracking-wide text-black leading-none truncate">
                   {currentCard.display_name}
                 </h2>
                 <span className="text-xs font-semibold text-neutral-400 shrink-0">

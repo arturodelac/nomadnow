@@ -104,7 +104,7 @@ export function PendingScreen({
               size="lg"
             />
             <div className="min-w-0">
-              <p className="font-condensed text-2xl font-extrabold uppercase tracking-tight text-neutral-900 truncate">
+              <p className="font-sans text-lg font-bold uppercase tracking-wide text-neutral-900 truncate">
                 {profile.display_name}
               </p>
               <p className="text-xs text-neutral-500">@{profile.username}</p>

@@ -178,7 +178,7 @@ export function ChatThread({
         />
 
         <div className="flex-1 min-w-0">
-          <h2 className="font-condensed text-2xl font-extrabold uppercase tracking-tight leading-none truncate">
+          <h2 className="font-sans text-lg font-bold uppercase tracking-wide leading-none truncate">
             {peer.display_name}
           </h2>
           <p className="text-[11px] text-white/80 truncate">

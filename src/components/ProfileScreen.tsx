@@ -150,7 +150,7 @@ export function ProfileScreen({
           </p>
           <div className="rounded-[24px] overflow-hidden border border-neutral-200 shadow-sm bg-white">
             <div className="px-4 py-2.5 flex items-center justify-between bg-white">
-              <span className="font-condensed text-2xl font-extrabold uppercase tracking-tight text-black truncate">
+              <span className="font-sans text-xl font-bold uppercase tracking-wide text-black truncate">
                 {displayName || profile.display_name}
               </span>
               <span className="text-xs font-medium text-neutral-400">

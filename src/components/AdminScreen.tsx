@@ -207,7 +207,7 @@ export function AdminScreen({
                     />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-2">
-                        <p className="font-condensed text-xl font-extrabold uppercase text-neutral-900 truncate">
+                        <p className="font-sans text-base font-bold uppercase tracking-wide text-neutral-900 truncate">
                           {r.display_name}
                         </p>
                         <span className="px-2.5 py-0.5 rounded-full bg-[#435A66] text-white text-xs font-bold shrink-0">
@@ -278,7 +278,7 @@ export function AdminScreen({
                   />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <p className="font-condensed text-lg font-extrabold uppercase text-neutral-900 truncate">
+                      <p className="font-sans text-sm font-bold uppercase tracking-wide text-neutral-900 truncate">
                         {r.display_name}
                       </p>
                       {r.role === "admin" && (

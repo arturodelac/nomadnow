@@ -437,7 +437,7 @@ export function EventsScreen({
                   />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <p className="font-condensed text-lg font-extrabold uppercase text-neutral-900 truncate leading-none">
+                      <p className="font-sans text-sm font-bold uppercase tracking-wide text-neutral-900 truncate leading-none">
                         {p.display_name}
                       </p>
                       {p.id === selectedEvent.creator_id && (

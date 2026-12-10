@@ -315,7 +315,7 @@ export function ChatsScreen({
           </div>
         ) : !trimmed && !hasAnyInboxItems ? (
           <div className="flex-1 flex flex-col items-center justify-center text-center px-6">
-            <p className="font-condensed text-2xl font-extrabold uppercase text-neutral-800">
+            <p className="font-sans text-lg font-bold uppercase tracking-wide text-neutral-800">
               {t.chats.emptyTitle}
             </p>
             <p className="mt-1.5 text-sm text-neutral-500 max-w-[260px]">
@@ -327,7 +327,7 @@ export function ChatsScreen({
             {t.chats.noResults}
           </div>
         ) : (
-          <div className="space-y-5 font-lato">
+          <div className="space-y-5 font-sans">
             {/* Joined Event Group Chats */}
             {filteredEvents.length > 0 && (
               <div className="space-y-0.5">
@@ -364,7 +364,7 @@ export function ChatsScreen({
                         {/* Top row: Name + unread badge aligned */}
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-1.5 min-w-0">
-                            <span className="text-[17px] font-black text-[#222222] leading-tight truncate">
+                            <span className="text-[16px] font-bold tracking-tight text-[#222222] leading-tight truncate">
                               {ev.title}
                             </span>
                             <span className="px-1.5 py-0.5 rounded bg-[#435A66]/12 text-[#435A66] text-[10px] font-bold uppercase shrink-0">
@@ -434,7 +434,7 @@ export function ChatsScreen({
                       <div className="flex-1 min-w-0 space-y-1">
                         {/* Top row: Thicker Lato name + circular unread badge aligned */}
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[17px] font-black text-[#222222] leading-tight truncate">
+                          <span className="text-[16px] font-bold tracking-tight text-[#222222] leading-tight truncate">
                             {c.peer.display_name}
                           </span>
                           {c.unreadCount > 0 && (
@@ -482,7 +482,7 @@ export function ChatsScreen({
                       className="!w-[52px] !h-[52px]"
                     />
                     <div className="flex-1 min-w-0 space-y-0.5">
-                      <p className="text-[17px] font-black text-[#222222] leading-tight truncate">
+                      <p className="text-[16px] font-bold tracking-tight text-[#222222] leading-tight truncate">
                         {neighbor.display_name}
                       </p>
                       <p className="text-[13px] text-neutral-400 truncate">
