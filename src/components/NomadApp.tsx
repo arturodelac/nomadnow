@@ -367,30 +367,30 @@ export function NomadApp() {
 
   if (initializing) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center bg-[#435A66] text-white gap-4">
+      <div className="flex-1 flex flex-col items-center justify-center bg-[#C6CDD1] dark:bg-[#435A66] text-[#435A66] dark:text-white gap-4">
         <h1 className="font-display text-4xl tracking-tight">
-          <span className="text-white">NOMAD</span>
-            <span className="text-[#997F46]">NOW</span>
+          <span className="text-[#435A66] dark:text-white">NOMAD</span>
+          <span className="text-[#997F46]">NOW</span>
         </h1>
-        <Loader2 className="w-6 h-6 animate-spin text-white/85" />
+        <Loader2 className="w-6 h-6 animate-spin text-[#435A66]/80 dark:text-white/85" />
       </div>
     );
   }
 
   if (sessionUserId && loadError) {
     return (
-      <div className="flex-1 flex flex-col bg-[#435A66] text-white">
-        <header className="px-5 pt-6 pb-4 safe-top">
+      <div className="flex-1 flex flex-col bg-[#C6CDD1] dark:bg-[#435A66] text-[#435A66] dark:text-white">
+        <header className="px-5 pb-4 safe-top">
           <h1 className="font-display text-3xl tracking-tight">
-            <span className="text-white">NOMAD</span>
+            <span className="text-[#435A66] dark:text-white">NOMAD</span>
             <span className="text-[#997F46]">NOW</span>
           </h1>
         </header>
-        <div className="flex-1 bg-white dark:bg-[#232629] text-neutral-800 dark:text-neutral-100 rounded-t-[28px] p-6 space-y-4">
+        <div className="flex-1 bg-[#E2E6E8] dark:bg-[#232629] text-neutral-800 dark:text-neutral-100 rounded-t-[28px] p-6 space-y-4">
           <h2 className="font-condensed text-2xl font-extrabold uppercase text-[#A82337] dark:text-[#f07587]">
             Profile Load Error
           </h2>
-          <p className="text-sm text-neutral-700 dark:text-neutral-200 bg-neutral-100 dark:bg-[#2C3034] p-3.5 rounded-2xl break-words">
+          <p className="text-sm text-neutral-700 dark:text-neutral-200 bg-[#D5DADF] dark:bg-[#2C3034] p-3.5 rounded-2xl break-words">
             {loadError}
           </p>
           <div className="flex gap-2">
@@ -404,7 +404,7 @@ export function NomadApp() {
             <button
               type="button"
               onClick={handleSignOut}
-              className="flex-1 py-3 rounded-2xl bg-neutral-100 dark:bg-[#2C3034] text-neutral-700 dark:text-neutral-200 text-sm font-bold cursor-pointer"
+              className="flex-1 py-3 rounded-2xl bg-[#D5DADF] dark:bg-[#2C3034] text-neutral-700 dark:text-neutral-200 text-sm font-bold cursor-pointer"
             >
               Sign out
             </button>
@@ -472,7 +472,7 @@ export function NomadApp() {
   }
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 bg-[#435A66]">
+    <div className="flex-1 flex flex-col min-h-0 bg-[#C6CDD1] dark:bg-[#435A66]">
       {activeTab === "discover" && (
         <DiscoverScreen
           currentUser={profile}

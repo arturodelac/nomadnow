@@ -150,22 +150,22 @@ export function AuthScreen({
   };
 
   return (
-    <div className="flex-1 flex flex-col bg-[#435A66] min-h-0">
-      <header className="px-5 pt-6 pb-4 safe-top shrink-0">
+    <div className="flex-1 flex flex-col bg-[#C6CDD1] dark:bg-[#435A66] min-h-0">
+      <header className="px-5 pb-4 safe-top shrink-0">
         <div className="flex items-center justify-between">
           <h1 className="font-display text-4xl tracking-tight leading-none">
-            <span className="text-white">NOMAD</span>
+            <span className="text-[#435A66] dark:text-white">NOMAD</span>
             <span className="text-[#997F46]">NOW</span>
           </h1>
           <LanguageToggle variant="dark" />
         </div>
-        <p className="mt-1.5 text-white/90 text-sm font-medium">
+        <p className="mt-1.5 text-[#435A66]/80 dark:text-white/90 text-sm font-medium">
           {t.auth.subtitle}
         </p>
       </header>
 
-      <div className="flex-1 bg-white dark:bg-[#232629] rounded-t-[28px] px-5 pt-6 pb-8 overflow-y-auto">
-        <div className="flex rounded-full bg-neutral-100 dark:bg-[#2C3034] p-1 mb-5">
+      <div className="flex-1 bg-[#E2E6E8] dark:bg-[#232629] rounded-t-[28px] px-5 pt-6 pb-8 overflow-y-auto">
+        <div className="flex rounded-full bg-[#D5DADF] dark:bg-[#2C3034] p-1 mb-5">
           <button
             type="button"
             onClick={() => {
@@ -215,7 +215,7 @@ export function AuthScreen({
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder={t.auth.usernamePlaceholder}
-                className="w-full pl-8 pr-4 py-3 rounded-2xl bg-neutral-100 dark:bg-[#32363B] text-neutral-900 dark:text-white placeholder:text-neutral-400 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#435A66] dark:focus:ring-[#8FB4C7]"
+                className="w-full pl-8 pr-4 py-3 rounded-2xl bg-[#D5DADF] dark:bg-[#32363B] text-neutral-900 dark:text-white placeholder:text-neutral-400 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#435A66] dark:focus:ring-[#8FB4C7]"
               />
             </div>
             {mode === "signup" && (
@@ -241,7 +241,7 @@ export function AuthScreen({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder={t.auth.passwordPlaceholder}
-                className="w-full pl-4 pr-11 py-3 rounded-2xl bg-neutral-100 dark:bg-[#32363B] text-neutral-900 dark:text-white placeholder:text-neutral-400 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#435A66] dark:focus:ring-[#8FB4C7]"
+                className="w-full pl-4 pr-11 py-3 rounded-2xl bg-[#D5DADF] dark:bg-[#32363B] text-neutral-900 dark:text-white placeholder:text-neutral-400 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#435A66] dark:focus:ring-[#8FB4C7]"
               />
               <button
                 type="button"
@@ -272,7 +272,7 @@ export function AuthScreen({
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   placeholder={t.auth.displayNamePlaceholder}
-                  className="w-full px-4 py-3 rounded-2xl bg-neutral-100 dark:bg-[#32363B] text-neutral-900 dark:text-white placeholder:text-neutral-400 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#435A66] dark:focus:ring-[#8FB4C7]"
+                  className="w-full px-4 py-3 rounded-2xl bg-[#D5DADF] dark:bg-[#32363B] text-neutral-900 dark:text-white placeholder:text-neutral-400 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#435A66] dark:focus:ring-[#8FB4C7]"
                 />
               </div>
 
@@ -288,7 +288,7 @@ export function AuthScreen({
                   value={apartmentNumber}
                   onChange={(e) => setApartmentNumber(e.target.value)}
                   placeholder={t.auth.apartmentPlaceholder}
-                  className="w-full px-4 py-3 rounded-2xl bg-neutral-100 dark:bg-[#32363B] text-neutral-900 dark:text-white placeholder:text-neutral-400 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#435A66] dark:focus:ring-[#8FB4C7]"
+                  className="w-full px-4 py-3 rounded-2xl bg-[#D5DADF] dark:bg-[#32363B] text-neutral-900 dark:text-white placeholder:text-neutral-400 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#435A66] dark:focus:ring-[#8FB4C7]"
                 />
                 <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">
                   {t.auth.apartmentHint}
@@ -311,7 +311,7 @@ export function AuthScreen({
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
                   placeholder={t.auth.bioPlaceholder}
-                  className="w-full px-4 py-3 rounded-2xl bg-neutral-100 dark:bg-[#32363B] text-neutral-900 dark:text-white placeholder:text-neutral-400 text-[16px] sm:text-sm resize-none focus:outline-none focus:ring-2 focus:ring-[#435A66] dark:focus:ring-[#8FB4C7]"
+                  className="w-full px-4 py-3 rounded-2xl bg-[#D5DADF] dark:bg-[#32363B] text-neutral-900 dark:text-white placeholder:text-neutral-400 text-[16px] sm:text-sm resize-none focus:outline-none focus:ring-2 focus:ring-[#435A66] dark:focus:ring-[#8FB4C7]"
                 />
               </div>
 
@@ -347,7 +347,7 @@ export function AuthScreen({
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="w-16 h-16 rounded-2xl bg-neutral-100 dark:bg-[#32363B] border-2 border-dashed border-neutral-300 dark:border-white/15 flex items-center justify-center text-neutral-400 hover:border-[#435A66] dark:hover:border-[#8FB4C7] hover:text-[#435A66] dark:hover:text-[#8FB4C7] transition-colors shrink-0 cursor-pointer"
+                      className="w-16 h-16 rounded-2xl bg-[#D5DADF] dark:bg-[#32363B] border-2 border-dashed border-neutral-300 dark:border-white/15 flex items-center justify-center text-neutral-400 hover:border-[#435A66] dark:hover:border-[#8FB4C7] hover:text-[#435A66] dark:hover:text-[#8FB4C7] transition-colors shrink-0 cursor-pointer"
                     >
                       <Camera className="w-6 h-6" />
                     </button>

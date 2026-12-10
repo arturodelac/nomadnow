@@ -273,19 +273,19 @@ export function ChatsScreen({
     matchingNeighbors.length > 0;
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 bg-[#435A66]">
-      {/* CHATS Header matching mockup 1 */}
+    <div className="flex-1 flex flex-col min-h-0 bg-[#C6CDD1] dark:bg-[#435A66]">
+      {/* CHATS Header */}
       <header className="px-5 pb-4 safe-top shrink-0">
         <div className="h-[44px] flex items-center">
-          <h1 className="font-display text-[40px] tracking-tight text-white uppercase leading-none select-none">
+          <h1 className="font-display text-[40px] tracking-tight text-[#435A66] dark:text-white uppercase leading-none select-none">
             {t.chats.title}
           </h1>
         </div>
       </header>
 
-      {/* Rounded Sheet matching mockup 1 */}
-      <div className="flex-1 bg-white dark:bg-[#232629] rounded-t-[28px] px-5 pt-5 pb-24 overflow-y-auto flex flex-col min-h-0">
-        {/* Gray Pill Search Bar matching mockup 1 */}
+      {/* Rounded Sheet */}
+      <div className="flex-1 bg-[#E2E6E8] dark:bg-[#232629] rounded-t-[28px] px-5 pt-5 pb-24 overflow-y-auto flex flex-col min-h-0">
+        {/* Search Pill */}
         <div className="relative mb-5 shrink-0">
           <Search className="w-4 h-4 text-neutral-500 dark:text-neutral-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
@@ -293,7 +293,7 @@ export function ChatsScreen({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t.chats.searchPlaceholder}
-            className="w-full pl-11 pr-10 py-3.5 rounded-full bg-[#D4D4D4] dark:bg-[#32363B] text-neutral-900 dark:text-white placeholder:text-neutral-600/80 dark:placeholder:text-neutral-400 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#435A66] dark:focus:ring-[#8FB4C7]"
+            className="w-full pl-11 pr-10 py-3.5 rounded-full bg-[#D1D7DB] dark:bg-[#32363B] text-neutral-900 dark:text-white placeholder:text-neutral-600/80 dark:placeholder:text-neutral-400 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#435A66] dark:focus:ring-[#8FB4C7]"
           />
           {query && (
             <button
@@ -346,7 +346,7 @@ export function ChatsScreen({
                       key={ev.id}
                       type="button"
                       onClick={() => onOpenEventChat(ev)}
-                      className="w-full py-3 px-1.5 rounded-2xl hover:bg-neutral-50 dark:hover:bg-white/5 active:bg-neutral-100 dark:active:bg-white/10 flex items-center gap-3.5 text-left transition-colors cursor-pointer"
+                      className="w-full py-3 px-1.5 rounded-2xl hover:bg-black/[0.04] dark:hover:bg-white/5 active:bg-black/[0.07] dark:active:bg-white/10 flex items-center gap-3.5 text-left transition-colors cursor-pointer"
                     >
                       {ev.image_url ? (
                         <img
@@ -385,10 +385,10 @@ export function ChatsScreen({
 
                         {/* Bottom row: Last message + time aligned */}
                         <div className="flex items-center justify-between gap-3">
-                          <p className="text-[14px] font-normal text-neutral-400 truncate leading-snug">
+                          <p className="text-[14px] font-normal text-neutral-500 dark:text-neutral-400 truncate leading-snug">
                             {preview}
                           </p>
-                          <span className="text-[13px] font-normal text-neutral-400 shrink-0 tabular-nums">
+                          <span className="text-[13px] font-normal text-neutral-500 dark:text-neutral-400 shrink-0 tabular-nums">
                             {formatShortTime(
                               ev.last_message_at ?? ev.created_at,
                               locale
@@ -422,7 +422,7 @@ export function ChatsScreen({
                       key={c.id}
                       type="button"
                       onClick={() => onOpenChat(c.id, c.peer)}
-                      className="w-full py-3 px-1.5 rounded-2xl hover:bg-neutral-50 dark:hover:bg-white/5 active:bg-neutral-100 dark:active:bg-white/10 flex items-center gap-3.5 text-left transition-colors cursor-pointer"
+                      className="w-full py-3 px-1.5 rounded-2xl hover:bg-black/[0.04] dark:hover:bg-white/5 active:bg-black/[0.07] dark:active:bg-white/10 flex items-center gap-3.5 text-left transition-colors cursor-pointer"
                     >
                       <Avatar
                         avatarUrl={c.peer.avatar_url}
@@ -446,10 +446,10 @@ export function ChatsScreen({
 
                         {/* Bottom row: Last message + time aligned */}
                         <div className="flex items-center justify-between gap-3">
-                          <p className="text-[14px] font-normal text-neutral-400 truncate leading-snug">
+                          <p className="text-[14px] font-normal text-neutral-500 dark:text-neutral-400 truncate leading-snug">
                             {preview}
                           </p>
-                          <span className="text-[13px] font-normal text-neutral-400 shrink-0 tabular-nums">
+                          <span className="text-[13px] font-normal text-neutral-500 dark:text-neutral-400 shrink-0 tabular-nums">
                             {formatShortTime(c.last_message_at, locale)}
                           </span>
                         </div>
@@ -472,7 +472,7 @@ export function ChatsScreen({
                     type="button"
                     disabled={openingId === neighbor.id}
                     onClick={() => handleStartDm(neighbor)}
-                    className="w-full py-3 px-1.5 rounded-2xl hover:bg-neutral-50 dark:hover:bg-white/5 active:bg-neutral-100 dark:active:bg-white/10 flex items-center gap-3.5 text-left transition-colors cursor-pointer"
+                    className="w-full py-3 px-1.5 rounded-2xl hover:bg-black/[0.04] dark:hover:bg-white/5 active:bg-black/[0.07] dark:active:bg-white/10 flex items-center gap-3.5 text-left transition-colors cursor-pointer"
                   >
                     <Avatar
                       avatarUrl={neighbor.avatar_url}

@@ -85,18 +85,18 @@ export function PendingScreen({
   const isRejected = profile.status === "rejected";
 
   return (
-    <div className="flex-1 flex flex-col bg-[#435A66] min-h-0">
-      <header className="px-5 pt-6 pb-4 flex items-center justify-between safe-top shrink-0">
+    <div className="flex-1 flex flex-col bg-[#C6CDD1] dark:bg-[#435A66] min-h-0">
+      <header className="px-5 pb-4 flex items-center justify-between safe-top shrink-0">
         <h1 className="font-display text-3xl tracking-tight leading-none">
-          <span className="text-white">NOMAD</span>
-            <span className="text-[#997F46]">NOW</span>
+          <span className="text-[#435A66] dark:text-white">NOMAD</span>
+          <span className="text-[#997F46]">NOW</span>
         </h1>
         <LanguageToggle variant="dark" />
       </header>
 
-      <div className="flex-1 bg-white dark:bg-[#232629] rounded-t-[28px] p-6 overflow-y-auto flex flex-col justify-between">
+      <div className="flex-1 bg-[#E2E6E8] dark:bg-[#232629] rounded-t-[28px] p-6 overflow-y-auto flex flex-col justify-between">
         <div>
-          <div className="flex items-center gap-3.5 mb-6 p-3.5 rounded-2xl bg-neutral-50 dark:bg-[#2C3034] border border-neutral-100 dark:border-white/10">
+          <div className="flex items-center gap-3.5 mb-6 p-3.5 rounded-2xl bg-[#ECEFF1] dark:bg-[#2C3034] border border-[#CFD5D9] dark:border-white/10">
             <Avatar
               avatarUrl={profile.avatar_url}
               displayName={profile.display_name}
@@ -155,7 +155,7 @@ export function PendingScreen({
                   maxLength={50}
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-neutral-100 dark:bg-[#32363B] text-neutral-900 dark:text-white text-[16px] sm:text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#D5DADF] dark:bg-[#32363B] text-neutral-900 dark:text-white text-[16px] sm:text-sm"
                 />
               </div>
               <div>
@@ -168,7 +168,7 @@ export function PendingScreen({
                   maxLength={30}
                   value={aptNumber}
                   onChange={(e) => setAptNumber(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-neutral-100 dark:bg-[#32363B] text-neutral-900 dark:text-white text-[16px] sm:text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#D5DADF] dark:bg-[#32363B] text-neutral-900 dark:text-white text-[16px] sm:text-sm"
                 />
               </div>
               <div>
@@ -180,7 +180,7 @@ export function PendingScreen({
                   maxLength={240}
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-neutral-100 dark:bg-[#32363B] text-neutral-900 dark:text-white text-[16px] sm:text-sm resize-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#D5DADF] dark:bg-[#32363B] text-neutral-900 dark:text-white text-[16px] sm:text-sm resize-none"
                 />
               </div>
               <div className="flex gap-2 pt-1">
@@ -194,7 +194,7 @@ export function PendingScreen({
                 <button
                   type="button"
                   onClick={() => setEditing(false)}
-                  className="px-4 py-2.5 rounded-xl bg-neutral-100 dark:bg-[#32363B] text-neutral-600 dark:text-neutral-300 text-sm font-semibold cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl bg-[#D5DADF] dark:bg-[#32363B] text-neutral-600 dark:text-neutral-300 text-sm font-semibold cursor-pointer"
                 >
                   {t.common.cancel}
                 </button>
@@ -219,7 +219,7 @@ export function PendingScreen({
               <button
                 type="button"
                 onClick={() => setEditing(true)}
-                className="w-full py-3 rounded-2xl bg-neutral-100 dark:bg-[#32363B] hover:bg-neutral-200/80 dark:hover:bg-[#3B4046] text-neutral-700 dark:text-neutral-200 text-sm font-semibold cursor-pointer"
+                className="w-full py-3 rounded-2xl bg-[#D5DADF] dark:bg-[#32363B] hover:bg-neutral-200/80 dark:hover:bg-[#3B4046] text-neutral-700 dark:text-neutral-200 text-sm font-semibold cursor-pointer"
               >
                 {t.pending.editDetails}
               </button>
@@ -230,7 +230,7 @@ export function PendingScreen({
         <button
           type="button"
           onClick={onSignOut}
-          className="mt-8 w-full py-3 rounded-2xl border border-neutral-200 dark:border-white/10 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-[#2C3034] text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer"
+          className="mt-8 w-full py-3 rounded-2xl border border-[#C6CDD1] dark:border-white/10 text-neutral-600 dark:text-neutral-300 hover:bg-[#ECEFF1] dark:hover:bg-[#2C3034] text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer"
         >
           <LogOut className="w-4 h-4" />
           {t.pending.signOut}

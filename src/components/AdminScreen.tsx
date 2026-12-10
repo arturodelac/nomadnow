@@ -138,16 +138,16 @@ export function AdminScreen({
   }, [residents, query]);
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 bg-[#435A66]">
+    <div className="flex-1 flex flex-col min-h-0 bg-[#C6CDD1] dark:bg-[#435A66]">
       <header className="px-5 pb-4 safe-top shrink-0">
         <div className="h-[44px] flex items-center justify-between gap-3">
-          <h1 className="font-display text-[40px] tracking-tight text-white uppercase leading-none select-none">
+          <h1 className="font-display text-[40px] tracking-tight text-[#435A66] dark:text-white uppercase leading-none select-none">
             {t.admin.title}
           </h1>
           <button
             type="button"
             onClick={loadResidents}
-            className="p-2 rounded-full bg-white/15 text-white hover:bg-white/25 cursor-pointer"
+            className="p-2 rounded-full bg-[#435A66]/12 text-[#435A66] hover:bg-[#435A66]/20 dark:bg-white/15 dark:text-white dark:hover:bg-white/25 cursor-pointer"
             aria-label={t.common.refresh}
           >
             <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
@@ -155,9 +155,9 @@ export function AdminScreen({
         </div>
       </header>
 
-      <div className="flex-1 bg-white dark:bg-[#232629] rounded-t-[28px] px-5 pt-5 pb-24 overflow-y-auto flex flex-col min-h-0">
+      <div className="flex-1 bg-[#E2E6E8] dark:bg-[#232629] rounded-t-[28px] px-5 pt-5 pb-24 overflow-y-auto flex flex-col min-h-0">
         {/* Sub-tabs */}
-        <div className="flex rounded-full bg-neutral-100 dark:bg-[#2C3034] p-1 mb-4 shrink-0">
+        <div className="flex rounded-full bg-[#D5DADF] dark:bg-[#2C3034] p-1 mb-4 shrink-0">
           <button
             type="button"
             onClick={() => setSubTab("pending")}
@@ -196,7 +196,7 @@ export function AdminScreen({
               {pendingList.map((r) => (
                 <div
                   key={r.id}
-                  className="p-4 rounded-2xl bg-neutral-50 dark:bg-[#2C3034] border border-neutral-100 dark:border-white/10 space-y-3"
+                  className="p-4 rounded-2xl bg-[#ECEFF1] dark:bg-[#2C3034] border border-[#CFD5D9] dark:border-white/10 space-y-3"
                 >
                   <div className="flex items-start gap-3">
                     <Avatar
@@ -256,7 +256,7 @@ export function AdminScreen({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t.admin.searchResidents}
-                className="w-full pl-10 pr-4 py-2.5 rounded-full bg-neutral-100 dark:bg-[#32363B] text-[16px] sm:text-xs text-neutral-800 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#435A66] dark:focus:ring-[#8FB4C7]"
+                className="w-full pl-10 pr-4 py-2.5 rounded-full bg-[#D5DADF] dark:bg-[#32363B] text-[16px] sm:text-xs text-neutral-800 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#435A66] dark:focus:ring-[#8FB4C7]"
               />
             </div>
 
@@ -268,7 +268,7 @@ export function AdminScreen({
               filteredResidents.map((r) => (
                 <div
                   key={r.id}
-                  className="p-3.5 rounded-2xl bg-neutral-50 dark:bg-[#2C3034] border border-neutral-100 dark:border-white/10 flex items-center gap-3"
+                  className="p-3.5 rounded-2xl bg-[#ECEFF1] dark:bg-[#2C3034] border border-[#CFD5D9] dark:border-white/10 flex items-center gap-3"
                 >
                   <Avatar
                     avatarUrl={r.avatar_url}
@@ -317,7 +317,7 @@ export function AdminScreen({
                           setResetMessage(null);
                         }}
                         title={t.admin.resetPassword}
-                        className="p-2 rounded-xl bg-white dark:bg-[#232629] border border-neutral-200 dark:border-white/10 text-neutral-600 dark:text-neutral-300 hover:text-[#435A66] dark:hover:text-[#8FB4C7] cursor-pointer"
+                        className="p-2 rounded-xl bg-[#E2E6E8] dark:bg-[#232629] border border-[#C6CDD1] dark:border-white/10 text-neutral-600 dark:text-neutral-300 hover:text-[#435A66] dark:hover:text-[#8FB4C7] cursor-pointer"
                       >
                         <KeyRound className="w-3.5 h-3.5" />
                       </button>
@@ -354,7 +354,7 @@ export function AdminScreen({
       {/* Password Reset Modal */}
       {resetTarget && (
         <div className="absolute inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-5">
-          <div className="w-full max-w-sm bg-white dark:bg-[#2C3034] rounded-3xl p-5 shadow-xl space-y-4 border border-transparent dark:border-white/10">
+          <div className="w-full max-w-sm bg-[#E2E6E8] dark:bg-[#2C3034] rounded-3xl p-5 shadow-xl space-y-4 border border-[#CFD5D9] dark:border-white/10">
             <div className="flex items-center justify-between">
               <h3 className="font-sans text-lg font-bold uppercase tracking-wide text-neutral-900 dark:text-white">
                 {t.admin.resetPassword}
@@ -382,7 +382,7 @@ export function AdminScreen({
                 value={tempPassword}
                 onChange={(e) => setTempPassword(e.target.value)}
                 placeholder={t.admin.newTempPassword}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-neutral-100 dark:bg-[#232629] text-neutral-900 dark:text-white placeholder:text-neutral-400 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#435A66] dark:focus:ring-[#8FB4C7]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#D5DADF] dark:bg-[#232629] text-neutral-900 dark:text-white placeholder:text-neutral-400 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#435A66] dark:focus:ring-[#8FB4C7]"
               />
               {resetMessage && (
                 <p className="text-xs font-semibold text-[#435A66] dark:text-[#8FB4C7]">
@@ -400,7 +400,7 @@ export function AdminScreen({
                 <button
                   type="button"
                   onClick={() => setResetTarget(null)}
-                  className="px-4 py-2.5 rounded-xl bg-neutral-100 dark:bg-[#232629] text-neutral-600 dark:text-neutral-300 text-xs font-bold uppercase cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl bg-[#D5DADF] dark:bg-[#232629] text-neutral-600 dark:text-neutral-300 text-xs font-bold uppercase cursor-pointer"
                 >
                   {t.common.close}
                 </button>

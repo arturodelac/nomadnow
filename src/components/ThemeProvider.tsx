@@ -22,6 +22,19 @@ function applyThemeClass(pref: ThemePreference): "light" | "dark" {
   const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
   const isDark = pref === "dark" || (pref === "system" && prefersDark);
   document.documentElement.classList.toggle("dark", isDark);
+
+  const color = isDark ? "#435A66" : "#C6CDD1";
+  let meta = document.querySelector<HTMLMetaElement>(
+    'meta[name="theme-color"][data-dynamic="true"]'
+  );
+  if (!meta) {
+    meta = document.createElement("meta");
+    meta.name = "theme-color";
+    meta.setAttribute("data-dynamic", "true");
+    document.head.appendChild(meta);
+  }
+  meta.content = color;
+
   return isDark ? "dark" : "light";
 }
 

@@ -57,7 +57,10 @@ export const viewport: Viewport = {
   maximumScale: 1,
   userScalable: false,
   viewportFit: "cover",
-  themeColor: "#435A66",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#C6CDD1" },
+    { media: "(prefers-color-scheme: dark)", color: "#435A66" },
+  ],
 };
 
 const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('nomadnow_theme')||'system';var d=t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);}catch(e){}})();`;

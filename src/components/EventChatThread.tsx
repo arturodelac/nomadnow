@@ -204,14 +204,14 @@ export function EventChatThread({
   );
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 bg-[#435A66]">
+    <div className="flex-1 flex flex-col min-h-0 bg-[#C6CDD1] dark:bg-[#435A66]">
       {/* Group Chat Header with top-right mute bell */}
-      <header className="px-4 pb-3 flex items-center gap-3 safe-top shrink-0 text-white">
+      <header className="px-4 pb-3 flex items-center gap-3 safe-top shrink-0 text-[#435A66] dark:text-white">
         <button
           type="button"
           onClick={onBack}
           aria-label={t.common.back}
-          className="p-2 -ml-1 rounded-full hover:bg-white/15 cursor-pointer"
+          className="p-2 -ml-1 rounded-full hover:bg-[#435A66]/10 dark:hover:bg-white/15 cursor-pointer"
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
@@ -220,11 +220,11 @@ export function EventChatThread({
           <img
             src={event.image_url}
             alt={event.title}
-            className="w-10 h-10 rounded-full object-cover shrink-0 ring-2 ring-white/40"
+            className="w-10 h-10 rounded-full object-cover shrink-0 ring-2 ring-[#435A66]/25 dark:ring-white/40"
           />
         ) : (
-          <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center shrink-0 ring-2 ring-white/30">
-            <Calendar className="w-5 h-5 text-white" />
+          <div className="w-10 h-10 rounded-full bg-[#435A66]/15 dark:bg-white/20 flex items-center justify-center shrink-0 ring-2 ring-[#435A66]/20 dark:ring-white/30">
+            <Calendar className="w-5 h-5 text-[#435A66] dark:text-white" />
           </div>
         )}
 
@@ -232,7 +232,7 @@ export function EventChatThread({
           <h2 className="font-sans text-lg font-bold uppercase tracking-wide leading-none truncate">
             {event.title}
           </h2>
-          <p className="text-[11px] text-white/80 truncate">
+          <p className="text-[11px] text-[#435A66]/75 dark:text-white/80 truncate">
             {participantCount} {t.events.groupChatSubtitle} · {event.location}
           </p>
         </div>
@@ -246,8 +246,8 @@ export function EventChatThread({
           aria-label={muted ? t.events.unmuteTooltip : t.events.muteTooltip}
           className={`p-2 rounded-full transition-colors cursor-pointer shrink-0 ${
             muted
-              ? "bg-black/25 text-white/75 hover:bg-black/35"
-              : "bg-white/15 text-white hover:bg-white/25"
+              ? "bg-[#435A66]/20 text-[#435A66]/70 hover:bg-[#435A66]/30 dark:bg-black/25 dark:text-white/75 dark:hover:bg-black/35"
+              : "bg-[#435A66]/12 text-[#435A66] hover:bg-[#435A66]/20 dark:bg-white/15 dark:text-white dark:hover:bg-white/25"
           }`}
         >
           {muted ? (
@@ -259,9 +259,9 @@ export function EventChatThread({
       </header>
 
       {/* Rounded Chat Sheet */}
-      <div className="flex-1 bg-white dark:bg-[#232629] rounded-t-[28px] flex flex-col min-h-0 overflow-hidden relative">
+      <div className="flex-1 bg-[#E2E6E8] dark:bg-[#232629] rounded-t-[28px] flex flex-col min-h-0 overflow-hidden relative">
         {/* Date strip */}
-        <div className="px-5 py-2 bg-neutral-50 dark:bg-[#2C3034] border-b border-neutral-100 dark:border-white/10 text-[11px] text-neutral-500 dark:text-neutral-400 flex items-center justify-between gap-2 shrink-0">
+        <div className="px-5 py-2 bg-[#D5DADF]/65 dark:bg-[#2C3034] border-b border-[#CFD5D9] dark:border-white/10 text-[11px] text-neutral-600 dark:text-neutral-400 flex items-center justify-between gap-2 shrink-0">
           <span className="truncate">
             {formatEventDateTime(event.starts_at, locale)} · {event.location}
           </span>
@@ -319,7 +319,7 @@ export function EventChatThread({
                     className={`max-w-[78%] px-3.5 py-2 rounded-2xl text-sm leading-snug break-words ${
                       mine
                         ? "bg-[#435A66] text-white rounded-br-md"
-                        : "bg-neutral-100 dark:bg-[#32363B] text-neutral-900 dark:text-neutral-100 rounded-bl-md"
+                        : "bg-[#D1D7DB] dark:bg-[#32363B] text-neutral-900 dark:text-neutral-100 rounded-bl-md"
                     }`}
                   >
                     {!mine && sender && (
@@ -352,7 +352,7 @@ export function EventChatThread({
         {/* Composer */}
         <form
           onSubmit={handleSend}
-          className="px-3.5 pt-2.5 safe-bottom border-t border-neutral-100 dark:border-white/10 bg-white dark:bg-[#232629] flex items-center gap-2 shrink-0"
+          className="px-3.5 pt-2.5 safe-bottom border-t border-[#CFD5D9] dark:border-white/10 bg-[#E2E6E8] dark:bg-[#232629] flex items-center gap-2 shrink-0"
         >
           <input
             type="text"
@@ -360,7 +360,7 @@ export function EventChatThread({
             onChange={(e) => setDraft(e.target.value)}
             placeholder={t.chats.typeMessage}
             maxLength={2000}
-            className="flex-1 px-4 py-3 rounded-full bg-neutral-100 dark:bg-[#32363B] text-[16px] sm:text-sm text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#435A66] dark:focus:ring-[#8FB4C7]"
+            className="flex-1 px-4 py-3 rounded-full bg-[#D1D7DB] dark:bg-[#32363B] text-[16px] sm:text-sm text-neutral-900 dark:text-white placeholder:text-neutral-500 dark:placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#435A66] dark:focus:ring-[#8FB4C7]"
           />
           <button
             type="submit"

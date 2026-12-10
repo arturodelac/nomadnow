@@ -160,12 +160,12 @@ export function DiscoverScreen({
         : `translateX(${dragX}px) rotate(${dragX * 0.04}deg)`;
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 bg-[#435A66] px-4 pb-24">
+    <div className="flex-1 flex flex-col min-h-0 bg-[#C6CDD1] dark:bg-[#435A66] px-4 pb-24">
       {/* NOMADNOW wordmark matching mockup */}
       <header className="px-1 pb-4 safe-top shrink-0">
         <div className="h-[44px] flex items-center justify-center">
           <h1 className="font-display text-[40px] tracking-tight leading-none select-none">
-            <span className="text-white">NOMAD</span>
+            <span className="text-[#435A66] dark:text-white">NOMAD</span>
             <span className="text-[#997F46]">NOW</span>
           </h1>
         </div>
@@ -174,13 +174,13 @@ export function DiscoverScreen({
       {/* Card Stack Container */}
       <div className="flex-1 relative min-h-0 flex items-center justify-center">
         {loading ? (
-          <div className="flex flex-col items-center gap-3 text-white/90">
+          <div className="flex flex-col items-center gap-3 text-[#435A66] dark:text-white/90">
             <Loader2 className="w-8 h-8 animate-spin" />
             <span className="text-xs font-semibold">{t.common.loading}</span>
           </div>
         ) : !currentCard ? (
-          <div className="w-full h-full max-h-[560px] rounded-[28px] bg-white dark:bg-[#232629] p-7 flex flex-col items-center justify-center text-center shadow-lg border border-transparent dark:border-white/10">
-            <div className="w-16 h-16 rounded-full bg-[#435A66]/12 dark:bg-[#8FB4C7]/15 text-[#435A66] dark:text-[#8FB4C7] flex items-center justify-center mb-4">
+          <div className="w-full h-full max-h-[560px] rounded-[28px] bg-[#E2E6E8] dark:bg-[#232629] p-7 flex flex-col items-center justify-center text-center shadow-sm dark:shadow-lg border border-transparent dark:border-white/10">
+            <div className="w-16 h-16 rounded-full bg-[#ECEFF1] dark:bg-[#8FB4C7]/15 text-[#435A66] dark:text-[#8FB4C7] flex items-center justify-center mb-4">
               <Sparkles className="w-8 h-8" />
             </div>
             <h2 className="font-sans text-xl font-bold uppercase tracking-wide text-neutral-900 dark:text-white">
@@ -207,7 +207,7 @@ export function DiscoverScreen({
           <div className="relative w-full h-full max-h-[580px]">
             {/* Subtle next-card peek behind active card */}
             {nextCard && (
-              <div className="absolute inset-0 rounded-[28px] bg-white/85 dark:bg-[#2C3034]/85 scale-[0.96] translate-y-2.5 overflow-hidden pointer-events-none shadow-md" />
+              <div className="absolute inset-0 rounded-[28px] bg-[#E2E6E8]/85 dark:bg-[#2C3034]/85 scale-[0.96] translate-y-2.5 overflow-hidden pointer-events-none shadow-md" />
             )}
 
             {/* Active Card matching mockup layout */}
@@ -224,20 +224,20 @@ export function DiscoverScreen({
                     ? "none"
                     : "transform 220ms cubic-bezier(0.22, 1, 0.36, 1)",
               }}
-              className="absolute inset-0 rounded-[28px] bg-white dark:bg-[#2C3034] shadow-xl overflow-hidden flex flex-col touch-pan-y select-none"
+              className="absolute inset-0 rounded-[28px] bg-[#E2E6E8] dark:bg-[#2C3034] shadow-xl overflow-hidden flex flex-col touch-pan-y select-none"
             >
               {/* Top name header */}
-              <div className="px-5 py-3.5 bg-white dark:bg-[#2C3034] flex items-baseline justify-between gap-2 shrink-0">
-                <h2 className="font-sans text-2xl font-bold uppercase tracking-wide text-black dark:text-white leading-none truncate">
+              <div className="px-5 py-3.5 bg-[#E2E6E8] dark:bg-[#2C3034] flex items-baseline justify-between gap-2 shrink-0">
+                <h2 className="font-sans text-2xl font-bold uppercase tracking-wide text-[#222222] dark:text-white leading-none truncate">
                   {currentCard.display_name}
                 </h2>
-                <span className="text-xs font-semibold text-neutral-400 shrink-0">
+                <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400 shrink-0">
                   @{currentCard.username}
                 </span>
               </div>
 
               {/* Photo / Placeholder + Bio overlay */}
-              <div className="relative flex-1 min-h-0 bg-neutral-100 dark:bg-[#32363B] overflow-hidden">
+              <div className="relative flex-1 min-h-0 bg-[#D5DADF] dark:bg-[#32363B] overflow-hidden">
                 <Avatar
                   avatarUrl={currentCard.avatar_url}
                   displayName={currentCard.display_name}
@@ -304,21 +304,21 @@ export function DiscoverScreen({
       {/* Mutual Connection Modal */}
       {matchModal && (
         <div className="absolute inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-6">
-          <div className="w-full max-w-sm rounded-[30px] bg-white dark:bg-[#2C3034] p-6 text-center shadow-2xl space-y-5 border border-transparent dark:border-white/10">
+          <div className="w-full max-w-sm rounded-[30px] bg-[#E2E6E8] dark:bg-[#2C3034] p-6 text-center shadow-2xl space-y-5 border border-[#CFD5D9] dark:border-white/10">
             <div className="flex items-center justify-center -space-x-3">
               <Avatar
                 avatarUrl={currentUser.avatar_url}
                 displayName={currentUser.display_name}
                 username={currentUser.username}
                 size="lg"
-                className="ring-4 ring-white dark:ring-[#2C3034]"
+                className="ring-4 ring-[#E2E6E8] dark:ring-[#2C3034]"
               />
               <Avatar
                 avatarUrl={matchModal.peer.avatar_url}
                 displayName={matchModal.peer.display_name}
                 username={matchModal.peer.username}
                 size="lg"
-                className="ring-4 ring-white dark:ring-[#2C3034]"
+                className="ring-4 ring-[#E2E6E8] dark:ring-[#2C3034]"
               />
             </div>
 
@@ -350,7 +350,7 @@ export function DiscoverScreen({
               <button
                 type="button"
                 onClick={() => setMatchModal(null)}
-                className="w-full py-3 rounded-2xl bg-neutral-100 dark:bg-[#232629] hover:bg-neutral-200 dark:hover:bg-[#32363B] text-neutral-700 dark:text-neutral-200 text-xs font-bold uppercase tracking-wider cursor-pointer"
+                className="w-full py-3 rounded-2xl bg-[#D5DADF] dark:bg-[#232629] hover:bg-[#C6CDD1] dark:hover:bg-[#32363B] text-neutral-700 dark:text-neutral-200 text-xs font-bold uppercase tracking-wider cursor-pointer"
               >
                 {t.discover.keepBrowsing}
               </button>

@@ -297,17 +297,17 @@ export function EventsScreen({
     const past = isPastEvent(selectedEvent.starts_at);
 
     return (
-      <div className="flex-1 flex flex-col min-h-0 bg-[#435A66]">
-        <header className="px-4 pb-3 flex items-center gap-3 safe-top shrink-0 text-white">
+      <div className="flex-1 flex flex-col min-h-0 bg-[#C6CDD1] dark:bg-[#435A66]">
+        <header className="px-4 pb-3 flex items-center gap-3 safe-top shrink-0 text-[#435A66] dark:text-white">
           <button
             type="button"
             onClick={() => setSelectedEventId(null)}
             aria-label={t.common.back}
-            className="p-2 -ml-1 rounded-full hover:bg-white/15 cursor-pointer"
+            className="p-2 -ml-1 rounded-full hover:bg-[#435A66]/10 dark:hover:bg-white/15 cursor-pointer"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
-          <h1 className="font-condensed text-2xl font-extrabold uppercase tracking-tight truncate flex-1">
+          <h1 className="font-sans text-lg font-bold uppercase tracking-wide truncate flex-1">
             {selectedEvent.title}
           </h1>
           {canDelete && (
@@ -316,14 +316,14 @@ export function EventsScreen({
               disabled={busyEventId === selectedEvent.id}
               onClick={() => handleDeleteEvent(selectedEvent)}
               aria-label={t.events.deleteEvent}
-              className="p-2 rounded-full bg-white/15 hover:bg-[#A82337] text-white transition-colors cursor-pointer"
+              className="p-2 rounded-full bg-[#435A66]/12 hover:bg-[#A82337] text-[#435A66] hover:text-white dark:bg-white/15 dark:text-white transition-colors cursor-pointer"
             >
               <Trash2 className="w-4 h-4" />
             </button>
           )}
         </header>
 
-        <div className="flex-1 bg-white dark:bg-[#232629] rounded-t-[28px] overflow-y-auto px-5 pt-5 pb-24 space-y-5">
+        <div className="flex-1 bg-[#E2E6E8] dark:bg-[#232629] rounded-t-[28px] overflow-y-auto px-5 pt-5 pb-24 space-y-5">
           {selectedEvent.image_url && (
             <div className="rounded-2xl overflow-hidden bg-neutral-100 dark:bg-[#32363B] aspect-[16/10] w-full">
               <img
@@ -344,7 +344,7 @@ export function EventsScreen({
                 <Calendar className="w-3.5 h-3.5" />
                 {formatEventDateTime(selectedEvent.starts_at, locale)}
               </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-neutral-100 dark:bg-[#363B40] text-neutral-700 dark:text-neutral-200 text-xs font-semibold">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#D5DADF] dark:bg-[#363B40] text-neutral-700 dark:text-neutral-200 text-xs font-semibold">
                 <MapPin className="w-3.5 h-3.5 text-[#435A66] dark:text-[#8FB4C7]" />
                 {selectedEvent.location}
               </span>
@@ -415,7 +415,7 @@ export function EventsScreen({
           </div>
 
           {/* Participants list */}
-          <div className="pt-2 border-t border-neutral-100 dark:border-white/10">
+          <div className="pt-2 border-t border-[#CFD5D9] dark:border-white/10">
             <div className="flex items-center gap-2 mb-3">
               <Users className="w-4 h-4 text-[#435A66] dark:text-[#8FB4C7]" />
               <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
@@ -427,7 +427,7 @@ export function EventsScreen({
               {selectedEvent.participants.map((p) => (
                 <div
                   key={p.id}
-                  className="flex items-center gap-3 p-2.5 rounded-2xl bg-neutral-50 dark:bg-[#2C3034]"
+                  className="flex items-center gap-3 p-2.5 rounded-2xl bg-[#ECEFF1] dark:bg-[#2C3034]"
                 >
                   <Avatar
                     avatarUrl={p.avatar_url}
@@ -462,10 +462,10 @@ export function EventsScreen({
   const visibleEvents = subTab === "upcoming" ? upcomingEvents : pastEvents;
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 bg-[#435A66]">
+    <div className="flex-1 flex flex-col min-h-0 bg-[#C6CDD1] dark:bg-[#435A66]">
       <header className="px-5 pb-4 safe-top shrink-0">
         <div className="h-[44px] flex items-center justify-between gap-3">
-          <h1 className="font-display text-[40px] tracking-tight text-white uppercase leading-none select-none">
+          <h1 className="font-display text-[40px] tracking-tight text-[#435A66] dark:text-white uppercase leading-none select-none">
             {t.events.title}
           </h1>
           <button
@@ -474,7 +474,7 @@ export function EventsScreen({
               clearCreateForm();
               setShowCreate(true);
             }}
-            className="px-3.5 py-2 rounded-full bg-white dark:bg-[#232629] text-[#435A66] dark:text-white text-xs font-bold uppercase tracking-wide flex items-center gap-1 shadow-xs hover:bg-neutral-50 dark:hover:bg-[#2C3034] cursor-pointer shrink-0"
+            className="px-3.5 py-2 rounded-full bg-[#435A66] dark:bg-[#232629] text-white text-xs font-bold uppercase tracking-wide flex items-center gap-1 shadow-xs hover:bg-[#354852] dark:hover:bg-[#2C3034] cursor-pointer shrink-0"
           >
             <Plus className="w-4 h-4 stroke-[2.8]" />
             {t.events.createBtn}
@@ -482,9 +482,9 @@ export function EventsScreen({
         </div>
       </header>
 
-      <div className="flex-1 bg-white dark:bg-[#232629] rounded-t-[28px] px-5 pt-5 pb-24 overflow-y-auto flex flex-col min-h-0">
+      <div className="flex-1 bg-[#E2E6E8] dark:bg-[#232629] rounded-t-[28px] px-5 pt-5 pb-24 overflow-y-auto flex flex-col min-h-0">
         {/* Upcoming / Past Switcher */}
-        <div className="flex rounded-full bg-neutral-100 dark:bg-[#2C3034] p-1 mb-4 shrink-0">
+        <div className="flex rounded-full bg-[#D5DADF] dark:bg-[#2C3034] p-1 mb-4 shrink-0">
           <button
             type="button"
             onClick={() => setSubTab("upcoming")}
@@ -544,7 +544,7 @@ export function EventsScreen({
                       setSelectedEventId(ev.id);
                     }
                   }}
-                  className="rounded-3xl border border-neutral-200/80 dark:border-white/10 bg-white dark:bg-[#2C3034] shadow-xs overflow-hidden hover:border-[#435A66]/50 dark:hover:border-[#8FB4C7]/40 transition-colors cursor-pointer"
+                  className="rounded-3xl border border-[#CFD5D9] dark:border-white/10 bg-[#ECEFF1] dark:bg-[#2C3034] shadow-xs overflow-hidden hover:border-[#435A66]/50 dark:hover:border-[#8FB4C7]/40 transition-colors cursor-pointer"
                 >
                   {ev.image_url && (
                     <div className="aspect-[16/9] w-full bg-neutral-100 dark:bg-[#32363B] overflow-hidden">
@@ -562,7 +562,7 @@ export function EventsScreen({
                         <Calendar className="w-3 h-3" />
                         {formatEventDateTime(ev.starts_at, locale)}
                       </span>
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-neutral-100 dark:bg-[#363B40] text-neutral-600 dark:text-neutral-200">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#D5DADF] dark:bg-[#363B40] text-neutral-700 dark:text-neutral-200">
                         <MapPin className="w-3 h-3 text-[#435A66] dark:text-[#8FB4C7]" />
                         {ev.location}
                       </span>
@@ -589,7 +589,7 @@ export function EventsScreen({
                               displayName={p.display_name}
                               username={p.username}
                               size="sm"
-                              className="!w-7 !h-7 !text-[10px] ring-2 ring-white dark:ring-[#2C3034]"
+                              className="!w-7 !h-7 !text-[10px] ring-2 ring-[#ECEFF1] dark:ring-[#2C3034]"
                             />
                           ))}
                         </div>
@@ -630,8 +630,8 @@ export function EventsScreen({
       {/* Create Event Modal */}
       {showCreate && (
         <div className="absolute inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="w-full max-w-md bg-white dark:bg-[#2C3034] rounded-t-[28px] sm:rounded-[28px] max-h-[90%] flex flex-col overflow-hidden shadow-2xl border border-transparent dark:border-white/10">
-            <div className="px-5 py-4 border-b border-neutral-100 dark:border-white/10 flex items-center justify-between shrink-0">
+          <div className="w-full max-w-md bg-[#E2E6E8] dark:bg-[#2C3034] rounded-t-[28px] sm:rounded-[28px] max-h-[90%] flex flex-col overflow-hidden shadow-2xl border border-[#CFD5D9] dark:border-white/10">
+            <div className="px-5 py-4 border-b border-[#CFD5D9] dark:border-white/10 flex items-center justify-between shrink-0">
               <h2 className="font-sans text-lg font-bold uppercase tracking-wide text-neutral-900 dark:text-white">
                 {t.events.createTitle}
               </h2>
@@ -660,7 +660,7 @@ export function EventsScreen({
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder={t.events.fieldTitlePlaceholder}
-                  className="w-full px-3.5 py-2.5 rounded-2xl bg-neutral-100 dark:bg-[#232629] text-neutral-900 dark:text-white placeholder:text-neutral-400 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#435A66] dark:focus:ring-[#8FB4C7]"
+                  className="w-full px-3.5 py-2.5 rounded-2xl bg-[#D5DADF] dark:bg-[#232629] text-neutral-900 dark:text-white placeholder:text-neutral-400 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#435A66] dark:focus:ring-[#8FB4C7]"
                 />
               </div>
 
@@ -673,7 +673,7 @@ export function EventsScreen({
                   required
                   value={startsAt}
                   onChange={(e) => setStartsAt(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-2xl bg-neutral-100 dark:bg-[#232629] text-neutral-900 dark:text-white text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#435A66] dark:focus:ring-[#8FB4C7]"
+                  className="w-full px-3.5 py-2.5 rounded-2xl bg-[#D5DADF] dark:bg-[#232629] text-neutral-900 dark:text-white text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#435A66] dark:focus:ring-[#8FB4C7]"
                 />
               </div>
 
@@ -688,7 +688,7 @@ export function EventsScreen({
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
                   placeholder={t.events.fieldLocationPlaceholder}
-                  className="w-full px-3.5 py-2.5 rounded-2xl bg-neutral-100 dark:bg-[#232629] text-neutral-900 dark:text-white placeholder:text-neutral-400 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#435A66] dark:focus:ring-[#8FB4C7]"
+                  className="w-full px-3.5 py-2.5 rounded-2xl bg-[#D5DADF] dark:bg-[#232629] text-neutral-900 dark:text-white placeholder:text-neutral-400 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#435A66] dark:focus:ring-[#8FB4C7]"
                 />
               </div>
 
@@ -707,7 +707,7 @@ export function EventsScreen({
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder={t.events.fieldDescriptionPlaceholder}
-                  className="w-full px-3.5 py-2.5 rounded-2xl bg-neutral-100 dark:bg-[#232629] text-neutral-900 dark:text-white placeholder:text-neutral-400 text-[16px] sm:text-sm resize-none focus:outline-none focus:ring-2 focus:ring-[#435A66] dark:focus:ring-[#8FB4C7]"
+                  className="w-full px-3.5 py-2.5 rounded-2xl bg-[#D5DADF] dark:bg-[#232629] text-neutral-900 dark:text-white placeholder:text-neutral-400 text-[16px] sm:text-sm resize-none focus:outline-none focus:ring-2 focus:ring-[#435A66] dark:focus:ring-[#8FB4C7]"
                 />
               </div>
 
@@ -724,7 +724,7 @@ export function EventsScreen({
                   className="hidden"
                 />
                 {imagePreview ? (
-                  <div className="relative rounded-2xl overflow-hidden aspect-[16/9] bg-neutral-100 dark:bg-[#232629]">
+                  <div className="relative rounded-2xl overflow-hidden aspect-[16/9] bg-[#D5DADF] dark:bg-[#232629]">
                     <img
                       src={imagePreview}
                       alt="Event preview"
@@ -747,7 +747,7 @@ export function EventsScreen({
                   <button
                     type="button"
                     onClick={() => fileRef.current?.click()}
-                    className="w-full py-3 rounded-2xl bg-neutral-100 dark:bg-[#232629] border-2 border-dashed border-neutral-300 dark:border-white/15 hover:border-[#435A66] dark:hover:border-[#8FB4C7] text-neutral-500 dark:text-neutral-300 hover:text-[#435A66] dark:hover:text-[#8FB4C7] text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full py-3 rounded-2xl bg-[#D5DADF] dark:bg-[#232629] border-2 border-dashed border-neutral-300 dark:border-white/15 hover:border-[#435A66] dark:hover:border-[#8FB4C7] text-neutral-500 dark:text-neutral-300 hover:text-[#435A66] dark:hover:text-[#8FB4C7] text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <Camera className="w-4 h-4" />
                     {t.events.pickImage}

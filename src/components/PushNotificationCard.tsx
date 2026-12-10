@@ -138,7 +138,7 @@ export function PushNotificationCard({
 
   // Profile screen full settings card
   return (
-    <div className="p-4 rounded-2xl bg-neutral-50 dark:bg-[#2C3034] border border-neutral-100 dark:border-white/10 space-y-2.5">
+    <div className="p-4 rounded-2xl bg-[#ECEFF1] dark:bg-[#2C3034] border border-[#CFD5D9] dark:border-white/10 space-y-2.5">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Bell className="w-4 h-4 text-[#435A66] dark:text-[#8FB4C7]" />
@@ -190,7 +190,7 @@ export function PushNotificationCard({
           type="button"
           disabled={busy}
           onClick={handleDisable}
-          className="w-full py-2.5 rounded-xl bg-white dark:bg-[#232629] border border-neutral-200 dark:border-white/10 hover:border-[#A82337] text-neutral-700 dark:text-neutral-200 hover:text-[#A82337] dark:hover:text-[#f07587] text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
+          className="w-full py-2.5 rounded-xl bg-[#E2E6E8] dark:bg-[#232629] border border-[#C6CDD1] dark:border-white/10 hover:border-[#A82337] text-neutral-700 dark:text-neutral-200 hover:text-[#A82337] dark:hover:text-[#f07587] text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
         >
           {busy ? (
             <Loader2 className="w-3.5 h-3.5 animate-spin" />

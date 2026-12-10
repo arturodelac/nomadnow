@@ -5,6 +5,8 @@
 @theme inline {
   --color-nomad-blue: #435a66;
   --color-nomad-blue-dark: #354852;
+  --color-nomad-mist: #c6cdd1;
+  --color-nomad-surface: #e2e6e8;
   --color-nomad-gold: #997f46;
   --color-nomad-red: #a82337;
   --color-nomad-red-dark: #8e1c2e;
@@ -47,13 +49,13 @@ html.dark body {
     inset: 0;
     width: 100%;
     height: 100%;
-    background-color: #ffffff;
+    background-color: #e2e6e8;
     background-image: linear-gradient(
       to bottom,
-      #435a66 0%,
-      #435a66 45%,
-      #ffffff 45%,
-      #ffffff 100%
+      #c6cdd1 0%,
+      #c6cdd1 45%,
+      #e2e6e8 45%,
+      #e2e6e8 100%
     );
     overflow: hidden;
   }
@@ -70,6 +72,11 @@ html.dark body {
   }
 
   html[data-discover-tab] {
+    background-color: #c6cdd1;
+    background-image: none;
+  }
+
+  html.dark[data-discover-tab] {
     background-color: #435a66;
     background-image: none;
   }
@@ -128,8 +135,12 @@ html.dark body {
     left: 0;
     right: 0;
     height: env(safe-area-inset-top, 0px);
-    background-color: #435a66;
+    background-color: #c6cdd1;
     z-index: 60;
     pointer-events: none;
+  }
+
+  html.dark .ios-status-bar-cap {
+    background-color: #435a66;
   }
 }

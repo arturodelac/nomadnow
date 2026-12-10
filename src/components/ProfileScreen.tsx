@@ -137,32 +137,32 @@ export function ProfileScreen({
   };
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 bg-[#435A66]">
+    <div className="flex-1 flex flex-col min-h-0 bg-[#C6CDD1] dark:bg-[#435A66]">
       <header className="px-5 pb-4 safe-top shrink-0">
         <div className="h-[44px] flex items-center justify-between gap-3">
-          <h1 className="font-display text-[40px] tracking-tight text-white uppercase leading-none select-none">
+          <h1 className="font-display text-[40px] tracking-tight text-[#435A66] dark:text-white uppercase leading-none select-none">
             {t.profile.title}
           </h1>
           <LanguageToggle variant="dark" />
         </div>
       </header>
 
-      <div className="flex-1 bg-white dark:bg-[#232629] rounded-t-[28px] px-5 pt-5 pb-24 overflow-y-auto space-y-5">
+      <div className="flex-1 bg-[#E2E6E8] dark:bg-[#232629] rounded-t-[28px] px-5 pt-5 pb-24 overflow-y-auto space-y-5">
         {/* Mini Card Preview */}
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 mb-2">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-2">
             {t.profile.cardPreview}
           </p>
-          <div className="rounded-[24px] overflow-hidden border border-neutral-200 dark:border-white/10 shadow-sm bg-white dark:bg-[#2C3034]">
-            <div className="px-4 py-2.5 flex items-center justify-between bg-white dark:bg-[#2C3034]">
-              <span className="font-sans text-xl font-bold uppercase tracking-wide text-black dark:text-white truncate">
+          <div className="rounded-[24px] overflow-hidden border border-[#CFD5D9] dark:border-white/10 shadow-sm bg-[#ECEFF1] dark:bg-[#2C3034]">
+            <div className="px-4 py-2.5 flex items-center justify-between bg-[#ECEFF1] dark:bg-[#2C3034]">
+              <span className="font-sans text-xl font-bold uppercase tracking-wide text-[#222222] dark:text-white truncate">
                 {displayName || profile.display_name}
               </span>
-              <span className="text-xs font-medium text-neutral-400">
+              <span className="text-xs font-medium text-neutral-500 dark:text-neutral-400">
                 @{profile.username}
               </span>
             </div>
-            <div className="relative aspect-[4/4.2] w-full bg-neutral-100 dark:bg-[#32363B]">
+            <div className="relative aspect-[4/4.2] w-full bg-[#D5DADF] dark:bg-[#32363B]">
               <Avatar
                 avatarUrl={avatarUrl}
                 displayName={displayName || profile.display_name}
@@ -193,7 +193,7 @@ export function ProfileScreen({
             type="button"
             disabled={uploading}
             onClick={() => fileRef.current?.click()}
-            className="flex-1 py-2.5 px-3 rounded-xl bg-neutral-100 dark:bg-[#32363B] hover:bg-neutral-200/80 dark:hover:bg-[#3B4046] text-neutral-800 dark:text-neutral-100 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+            className="flex-1 py-2.5 px-3 rounded-xl bg-[#D5DADF] dark:bg-[#32363B] hover:bg-[#C6CDD1] dark:hover:bg-[#3B4046] text-neutral-800 dark:text-neutral-100 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
           >
             {uploading ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -207,7 +207,7 @@ export function ProfileScreen({
               type="button"
               disabled={uploading}
               onClick={handleRemovePhoto}
-              className="py-2.5 px-3 rounded-xl bg-neutral-100 dark:bg-[#32363B] hover:bg-[#A82337]/10 dark:hover:bg-[#A82337]/25 text-neutral-600 dark:text-neutral-300 hover:text-[#A82337] dark:hover:text-[#f07587] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+              className="py-2.5 px-3 rounded-xl bg-[#D5DADF] dark:bg-[#32363B] hover:bg-[#A82337]/10 dark:hover:bg-[#A82337]/25 text-neutral-600 dark:text-neutral-300 hover:text-[#A82337] dark:hover:text-[#f07587] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
             >
               <Trash2 className="w-4 h-4" />
               {t.profile.removePhoto}
@@ -227,7 +227,7 @@ export function ProfileScreen({
               maxLength={50}
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
-              className="w-full px-4 py-3 rounded-2xl bg-neutral-100 dark:bg-[#32363B] text-[16px] sm:text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#435A66] dark:focus:ring-[#8FB4C7]"
+              className="w-full px-4 py-3 rounded-2xl bg-[#D5DADF] dark:bg-[#32363B] text-[16px] sm:text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#435A66] dark:focus:ring-[#8FB4C7]"
             />
           </div>
 
@@ -246,7 +246,7 @@ export function ProfileScreen({
               value={bio}
               onChange={(e) => setBio(e.target.value)}
               placeholder={t.profile.bioPlaceholder}
-              className="w-full px-4 py-3 rounded-2xl bg-neutral-100 dark:bg-[#32363B] text-[16px] sm:text-sm text-neutral-900 dark:text-white placeholder:text-neutral-400 resize-none focus:outline-none focus:ring-2 focus:ring-[#435A66] dark:focus:ring-[#8FB4C7]"
+              className="w-full px-4 py-3 rounded-2xl bg-[#D5DADF] dark:bg-[#32363B] text-[16px] sm:text-sm text-neutral-900 dark:text-white placeholder:text-neutral-500 dark:placeholder:text-neutral-400 resize-none focus:outline-none focus:ring-2 focus:ring-[#435A66] dark:focus:ring-[#8FB4C7]"
             />
           </div>
 
@@ -269,11 +269,11 @@ export function ProfileScreen({
         </form>
 
         {/* Appearance (System / Light / Dark) */}
-        <div className="p-4 rounded-2xl bg-neutral-50 dark:bg-[#2C3034] border border-neutral-100 dark:border-white/10 space-y-2.5">
+        <div className="p-4 rounded-2xl bg-[#ECEFF1] dark:bg-[#2C3034] border border-[#CFD5D9] dark:border-white/10 space-y-2.5">
           <p className="text-sm font-bold text-neutral-900 dark:text-neutral-100">
             {t.profile.appearance}
           </p>
-          <div className="grid grid-cols-3 rounded-xl bg-neutral-200/70 dark:bg-[#232629] p-1 gap-1">
+          <div className="grid grid-cols-3 rounded-xl bg-[#D5DADF] dark:bg-[#232629] p-1 gap-1">
             {(
               [
                 { id: "system", label: t.profile.themeSystem, icon: Monitor },
@@ -294,7 +294,7 @@ export function ProfileScreen({
                   onClick={() => setTheme(opt.id)}
                   className={`py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                     active
-                      ? "bg-white dark:bg-[#435A66] text-neutral-900 dark:text-white shadow-xs"
+                      ? "bg-[#F4F6F7] dark:bg-[#435A66] text-neutral-900 dark:text-white shadow-xs"
                       : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200"
                   }`}
                 >
@@ -310,7 +310,7 @@ export function ProfileScreen({
         <PushNotificationCard userId={profile.id} variant="profile" />
 
         {/* Reset Skipped Profiles */}
-        <div className="p-4 rounded-2xl bg-neutral-50 dark:bg-[#2C3034] border border-neutral-100 dark:border-white/10 space-y-2.5">
+        <div className="p-4 rounded-2xl bg-[#ECEFF1] dark:bg-[#2C3034] border border-[#CFD5D9] dark:border-white/10 space-y-2.5">
           <p className="text-sm font-bold text-neutral-900 dark:text-neutral-100">
             {t.profile.skippedTitle}
           </p>
@@ -321,7 +321,7 @@ export function ProfileScreen({
             type="button"
             disabled={resetting}
             onClick={handleResetSkipped}
-            className="w-full py-2.5 rounded-xl bg-white dark:bg-[#232629] border border-neutral-200 dark:border-white/10 hover:border-[#435A66] dark:hover:border-[#8FB4C7] text-neutral-800 dark:text-neutral-100 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full py-2.5 rounded-xl bg-[#E2E6E8] dark:bg-[#232629] border border-[#C6CDD1] dark:border-white/10 hover:border-[#435A66] dark:hover:border-[#8FB4C7] text-neutral-800 dark:text-neutral-100 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
           >
             <RotateCcw
               className={`w-3.5 h-3.5 ${resetting ? "animate-spin" : ""}`}
@@ -336,7 +336,7 @@ export function ProfileScreen({
         </div>
 
         {/* PWA Install Tip */}
-        <div className="p-4 rounded-2xl bg-[#435A66]/8 dark:bg-[#8FB4C7]/10 border border-[#435A66]/15 dark:border-[#8FB4C7]/20 flex items-start gap-3">
+        <div className="p-4 rounded-2xl bg-[#435A66]/10 dark:bg-[#8FB4C7]/10 border border-[#435A66]/15 dark:border-[#8FB4C7]/20 flex items-start gap-3">
           <Smartphone className="w-5 h-5 text-[#435A66] dark:text-[#8FB4C7] shrink-0 mt-0.5" />
           <div>
             <p className="text-xs font-bold text-neutral-900 dark:text-neutral-100">
@@ -352,7 +352,7 @@ export function ProfileScreen({
         <button
           type="button"
           onClick={onSignOut}
-          className="w-full py-3 rounded-2xl border border-neutral-200 dark:border-white/10 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-[#2C3034] text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer"
+          className="w-full py-3 rounded-2xl border border-[#C6CDD1] dark:border-white/10 text-neutral-700 dark:text-neutral-300 hover:bg-[#ECEFF1] dark:hover:bg-[#2C3034] text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer"
         >
           <LogOut className="w-4 h-4" />
           {t.profile.signOut}

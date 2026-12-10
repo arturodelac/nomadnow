@@ -157,14 +157,14 @@ export function ChatThread({
   };
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 bg-[#435A66]">
+    <div className="flex-1 flex flex-col min-h-0 bg-[#C6CDD1] dark:bg-[#435A66]">
       {/* Header */}
-      <header className="px-4 pb-3 flex items-center gap-3 safe-top shrink-0 text-white relative">
+      <header className="px-4 pb-3 flex items-center gap-3 safe-top shrink-0 text-[#435A66] dark:text-white relative">
         <button
           type="button"
           onClick={onBack}
           aria-label={t.common.back}
-          className="p-2 -ml-1 rounded-full hover:bg-white/15 cursor-pointer"
+          className="p-2 -ml-1 rounded-full hover:bg-[#435A66]/10 dark:hover:bg-white/15 cursor-pointer"
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
@@ -174,14 +174,14 @@ export function ChatThread({
           displayName={peer.display_name}
           username={peer.username}
           size="sm"
-          className="ring-2 ring-white/40"
+          className="ring-2 ring-[#435A66]/25 dark:ring-white/40"
         />
 
         <div className="flex-1 min-w-0">
           <h2 className="font-sans text-lg font-bold uppercase tracking-wide leading-none truncate">
             {peer.display_name}
           </h2>
-          <p className="text-[11px] text-white/80 truncate">
+          <p className="text-[11px] text-[#435A66]/75 dark:text-white/80 truncate">
             @{peer.username}
           </p>
         </div>
@@ -189,14 +189,14 @@ export function ChatThread({
         <button
           type="button"
           onClick={() => setMenuOpen((v) => !v)}
-          className="p-2 rounded-full hover:bg-white/15 cursor-pointer"
+          className="p-2 rounded-full hover:bg-[#435A66]/10 dark:hover:bg-white/15 cursor-pointer"
           aria-label="Menu"
         >
           <MoreVertical className="w-5 h-5" />
         </button>
 
         {menuOpen && (
-          <div className="absolute right-4 top-16 z-40 bg-white dark:bg-[#2C3034] text-neutral-800 dark:text-neutral-100 rounded-2xl shadow-xl border border-neutral-100 dark:border-white/10 p-1.5 min-w-[170px]">
+          <div className="absolute right-4 top-16 z-40 bg-[#ECEFF1] dark:bg-[#2C3034] text-neutral-800 dark:text-neutral-100 rounded-2xl shadow-xl border border-[#CFD5D9] dark:border-white/10 p-1.5 min-w-[170px]">
             <button
               type="button"
               disabled={blocking}
@@ -214,10 +214,10 @@ export function ChatThread({
       </header>
 
       {/* Rounded Chat Sheet */}
-      <div className="flex-1 bg-white dark:bg-[#232629] rounded-t-[28px] flex flex-col min-h-0 overflow-hidden">
+      <div className="flex-1 bg-[#E2E6E8] dark:bg-[#232629] rounded-t-[28px] flex flex-col min-h-0 overflow-hidden">
         {/* Peer bio snippet if present */}
         {peer.bio?.trim() && (
-          <div className="px-5 py-2.5 bg-neutral-50 dark:bg-[#2C3034] border-b border-neutral-100 dark:border-white/10 text-[11px] text-neutral-500 dark:text-neutral-400 truncate">
+          <div className="px-5 py-2.5 bg-[#D5DADF]/65 dark:bg-[#2C3034] border-b border-[#CFD5D9] dark:border-white/10 text-[11px] text-neutral-600 dark:text-neutral-400 truncate">
             {peer.bio}
           </div>
         )}
@@ -253,7 +253,7 @@ export function ChatThread({
                     className={`max-w-[78%] px-3.5 py-2.5 rounded-2xl text-sm leading-snug break-words ${
                       mine
                         ? "bg-[#435A66] text-white rounded-br-md"
-                        : "bg-neutral-100 dark:bg-[#32363B] text-neutral-900 dark:text-neutral-100 rounded-bl-md"
+                        : "bg-[#D1D7DB] dark:bg-[#32363B] text-neutral-900 dark:text-neutral-100 rounded-bl-md"
                     }`}
                   >
                     <p>{msg.body}</p>
@@ -281,7 +281,7 @@ export function ChatThread({
         {/* Composer */}
         <form
           onSubmit={handleSend}
-          className="px-3.5 pt-2.5 safe-bottom border-t border-neutral-100 dark:border-white/10 bg-white dark:bg-[#232629] flex items-center gap-2 shrink-0"
+          className="px-3.5 pt-2.5 safe-bottom border-t border-[#CFD5D9] dark:border-white/10 bg-[#E2E6E8] dark:bg-[#232629] flex items-center gap-2 shrink-0"
         >
           <input
             type="text"
@@ -289,7 +289,7 @@ export function ChatThread({
             onChange={(e) => setDraft(e.target.value)}
             placeholder={t.chats.typeMessage}
             maxLength={2000}
-            className="flex-1 px-4 py-3 rounded-full bg-neutral-100 dark:bg-[#32363B] text-[16px] sm:text-sm text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#435A66] dark:focus:ring-[#8FB4C7]"
+            className="flex-1 px-4 py-3 rounded-full bg-[#D1D7DB] dark:bg-[#32363B] text-[16px] sm:text-sm text-neutral-900 dark:text-white placeholder:text-neutral-500 dark:placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#435A66] dark:focus:ring-[#8FB4C7]"
           />
           <button
             type="submit"

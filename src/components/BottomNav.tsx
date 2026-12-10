@@ -61,7 +61,7 @@ export function BottomNav({
     <div className="floating-nav-wrap pointer-events-none absolute inset-x-0 bottom-0 z-30 flex justify-center px-3">
       <nav
         aria-label="Primary"
-        className="pointer-events-auto flex items-center gap-0.5 sm:gap-1 p-1.5 rounded-full bg-white/95 dark:bg-[#2C3034]/95 backdrop-blur-md shadow-[0_8px_28px_rgba(0,0,0,0.16)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.5)] border border-black/[0.06] dark:border-white/12 max-w-full"
+        className="pointer-events-auto flex items-center gap-0.5 sm:gap-1 p-1.5 rounded-full bg-[#F4F6F7]/95 dark:bg-[#2C3034]/95 backdrop-blur-md shadow-[0_8px_28px_rgba(0,0,0,0.14)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.5)] border border-black/[0.06] dark:border-white/12 max-w-full"
       >
         {items.map((item) => {
           const Icon = item.icon;
@@ -99,7 +99,7 @@ export function BottomNav({
             >
               <Icon className="w-5 h-5 stroke-[2]" />
               {item.badge && item.badge > 0 ? (
-                <span className="absolute top-1 right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-[#A82337] text-white text-[9px] font-bold flex items-center justify-center ring-2 ring-white dark:ring-[#2C3034]">
+                <span className="absolute top-1 right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-[#A82337] text-white text-[9px] font-bold flex items-center justify-center ring-2 ring-[#F4F6F7] dark:ring-[#2C3034]">
                   {item.badge > 9 ? "9+" : item.badge}
                 </span>
               ) : null}
